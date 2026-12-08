@@ -99,7 +99,7 @@ window.Study = (function () {
     let html = `<div class="nav-group">
       <a class="nav-link" href="#home"${cur(r.view === 'home')}><span class="ico">◧</span>Dashboard</a>
       <a class="nav-link" href="#calendar"${cur(r.view === 'calendar')}><span class="ico">▦</span>Calendar</a>
-      <a class="nav-link" href="#course"${cur(r.view === 'course')}><span class="ico">≡</span>Course &amp; grades</a>${preps.map((x) => { const a = course.assessments.find((y) => y.id === x.assessment); const n = a && a.date ? daysFrom(a.date) : null; if (n != null && n < 0 && !(r.view === 'prep' && r.id === x.id)) return ''; return `<a class="nav-link prep-link" href="#prep-${x.id}"${cur(r.view === 'prep' && r.id === x.id)}><span class="ico">✎</span>${esc(x.title)}${n != null && n >= 0 ? `<span class="nav-badge">${n === 0 ? 'Today' : n + 'd'}</span>` : ''}</a>`; }).join('')}</div>`;
+      <a class="nav-link" href="#course"${cur(r.view === 'course')}><span class="ico">≡</span>Course &amp; grades</a>${preps.map((x) => { const a = course.assessments.find((y) => y.id === x.assessment); const ad = a && a.id === 'final' ? (store.get('finalDate', null) || {}).date : a && a.date; const n = ad ? daysFrom(ad) : null; if (n != null && n < 0 && !(r.view === 'prep' && r.id === x.id)) return ''; return `<a class="nav-link prep-link" href="#prep-${x.id}"${cur(r.view === 'prep' && r.id === x.id)}><span class="ico">✎</span>${esc(x.title)}${n != null && n >= 0 ? `<span class="nav-badge">${n === 0 ? 'Today' : n + 'd'}</span>` : ''}</a>`; }).join('')}</div>`;
     html += `<div class="nav-group"><div class="nav-group-title">Chapters</div>`;
     for (const p of course.chapterPlan) {
       const c = chapters.find((x) => x.id === p.id);
@@ -154,7 +154,7 @@ window.Study = (function () {
       <div class="next-body"><p class="eyebrow">Next assessment</p><h2>${esc(next.title)}</h2>
         <p>${fmtDay(next.date, { weekday: 'long', month: 'long', day: 'numeric' })} · ${esc(next.sub)}</p>
         <div class="btn-row">${(next.covers || []).filter(hasNotes).map((c) => `<a class="btn primary" href="#${c}">Study ${chName(c).split(' · ')[0]}</a><a class="btn" href="#${c}-quiz">Ch ${plan(c).number} quiz</a>`).join('')}<a class="btn ghost" href="#calendar">Open calendar</a></div>${preps.filter((x) => x.assessment === next.id).map((x) => `<a class="btn primary big-cta" href="#prep-${x.id}">✎ Practice test for ${esc(next.title)} (${x.questions.length} questions, ${x.minutes} min)</a>`).join('')}</div>`
-      : `<div class="next-body"><p class="eyebrow">Next assessment</p><h2>Nothing scheduled</h2><p>${finalSet ? 'All term assessments are done.' : 'Add your final exam date on the Course page to count down to it.'}</p></div>`;
+      : `<div class="next-body"><p class="eyebrow">Next assessment</p><h2>${finalSet ? 'Nothing scheduled' : 'Final exam (40%)'}</h2><p>${finalSet ? 'All term assessments are done.' : 'Lectures are over. Add your final exam date on the Course page to count down to it.'}</p>${finalSet ? '' : preps.filter((x) => x.assessment === 'final').map((x) => `<a class="btn primary big-cta" href="#prep-${x.id}">✎ Final exam prep: condensed review + ${x.questions.length}-question practice final (${x.minutes} min)</a>`).join('')}</div>`;
 
     const upHtml = upcoming.map((e) => {
       const n = daysFrom(e.date);
@@ -519,17 +519,28 @@ window.Study = (function () {
   function renderPrep(main, P) {
     const a = course.assessments.find((x) => x.id === P.assessment) || {};
     const key = 'prep:' + P.id;
-    const n = a.date ? daysFrom(a.date) : null;
+    const fin = a.id === 'final' ? store.get('finalDate', null) : null;
+    const aDate = fin ? fin.date : a.date, aTime = fin ? fin.time : a.time;
+    const n = aDate ? daysFrom(aDate) : null;
     const best = store.get(key, null);
-    main.innerHTML = `<div class="page"><header class="ch-head"><p class="eyebrow">${esc(a.name || '')}${a.date ? ' · ' + fmtDay(a.date, { weekday: 'long', month: 'long', day: 'numeric' }) + (a.time ? ', ' + a.time : '') : ''}</p><h1>${esc(P.title)}</h1>
-      <p class="ch-meta">${n != null ? `<span class="pill p-midterm">${n > 0 ? 'In ' + n + ' days' : n === 0 ? 'Today' : 'Done'}</span>` : ''}<span>${esc(a.duration || '')} · ${esc(a.format || '')} · multiple choice · ${a.weight || ''}%</span>${(a.covers || []).map((c) => hasNotes(c) ? `<a href="#${c}-sheet">${esc(chName(c).split(' · ')[0])} formula sheet</a>` : '').join('')}</p></header>
+    const covers = P.covers || a.covers || [];
+    const review = P.review ? `<section class="panel rev-wrap" id="prep-review"><div class="panel-head"><h2>Condensed review: every chapter</h2><span class="muted small">★ = most likely on the exam</span></div>
+        <nav class="chip-row rev-nav">${P.review.map((r) => `<a class="chip" href="#rev-${r.ch}" data-rev="${r.ch}">Ch ${plan(r.ch).number}</a>`).join('')}</nav>
+        <div class="rev-grid">${P.review.map((r) => `<article class="rev-card" id="rev-${r.ch}"><header><span class="rev-num">${plan(r.ch).number}</span><h3>${esc(r.title)}</h3>${hasNotes(r.ch) ? `<a class="rev-link" href="#${r.ch}">Full notes →</a>` : ''}</header>
+          <ul class="rev-must">${r.must.map((m) => `<li${m.startsWith('★') ? ' class="star"' : ''}>${m}</li>`).join('')}</ul>
+          ${r.formulas.length ? `<dl class="kv formula-kv rev-fx">${r.formulas.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>` : ''}
+          <details class="rev-q"><summary><span class="tag">Exam-style question</span> ${r.q[0]}</summary><p>${r.q[1]}</p></details></article>`).join('')}</div></section>` : '';
+    main.innerHTML = `<div class="page"><header class="ch-head"><p class="eyebrow">${esc(a.name || '')}${aDate ? ' · ' + fmtDay(aDate, { weekday: 'long', month: 'long', day: 'numeric' }) + (aTime ? ', ' + aTime : '') : ''}</p><h1>${esc(P.title)}</h1>
+      <p class="ch-meta">${n != null ? `<span class="pill p-midterm">${n > 0 ? 'In ' + n + ' days' : n === 0 ? 'Today' : 'Done'}</span>` : ''}<span>${esc(a.duration || '')} · ${esc(a.format || '')} · multiple choice · ${a.weight || ''}%</span>${covers.map((c) => hasNotes(c) ? `<a href="#${c}-sheet">${esc(chName(c).split(' · ')[0])} formula sheet</a>` : '').join('')}</p>${P.lead ? `<p class="lede">${P.lead}</p>` : ''}</header>
       <section class="panel"><h2>Plan</h2><ol class="plan">${P.plan.map(([t, d]) => `<li><b>${esc(t)}</b><span>${d}</span></li>`).join('')}</ol>
-        <div class="btn-row"><a class="btn primary" href="#prep-test" data-go="test">Start the practice test →</a></div></section>
+        <div class="btn-row">${P.review ? '<a class="btn" href="#prep-review" data-go="review">Read the condensed review ↓</a>' : ''}<a class="btn primary" href="#prep-test" data-go="test">Start the practice test →</a></div></section>
+      ${review}
       <div class="info-grid"><section class="panel"><h2>Must-know formulas</h2><dl class="kv formula-kv">${P.formulas.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></section>
         <section class="panel"><h2>Traps that cost marks</h2><ol class="rules">${P.traps.map((t) => `<li>${t}</li>`).join('')}</ol></section></div>
       <section class="panel" id="prep-test"><div class="panel-head"><h2>Practice test</h2><span class="muted small">${P.questions.length} questions · best on this device: ${best == null ? '–' : best + '/' + P.questions.length}</span></div><div id="test"></div></section>
       <p class="local-note">These questions are original practice written in the style of the course worksheets and exercises. They are not past ${esc(course.code)} exams.</p></div>`;
-    main.querySelector('[data-go]').addEventListener('click', (e) => { e.preventDefault(); main.querySelector('#prep-test').scrollIntoView(); });
+    main.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); main.querySelector('#prep-' + b.dataset.go).scrollIntoView(); }));
+    main.querySelectorAll('[data-rev]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); main.querySelector('#rev-' + b.dataset.rev).scrollIntoView(); }));
     const box = main.querySelector('#test');
     let answers, timerId, endAt;
     function intro() {

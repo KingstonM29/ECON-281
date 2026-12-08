@@ -9,6 +9,7 @@ An interactive study site for ECON 281 (Intermediate Microeconomics, MacEwan Uni
 - **Course & grades**: instructor info, assessment table, grading scale and key policies. There's also a grade tracker that works out what you need on the final, and a place to enter your personal final exam date.
 - **Chapters 3, 4, 6, 7, 8, 10 and 12**: lessons with interactive graphs, practice problems with worked answers, a quiz, flashcards and a formula sheet.
 - **Exam prep**: timed practice tests with worked solutions for Midterm 1 (Ch 3–4), Quiz 2 (Ch 6–7) and Midterm 2 (Ch 6–8).
+- **Final exam prep**: a condensed one-page review of every chapter (Ch 3–12) and a 50-question, 120-minute practice final.
 
 Dark (blue and black) is the default theme. Switch to light mode at the bottom of the sidebar.
 
