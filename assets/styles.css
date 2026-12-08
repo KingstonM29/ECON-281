@@ -318,6 +318,11 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 2px 0; }
 .zone-better { fill: var(--opt); opacity: 0.13; }
 .zone-worse { fill: var(--bad); opacity: 0.11; }
 .zone-unknown { fill: var(--ink-2); opacity: 0.06; }
+.zone-cs { fill: var(--accent); opacity: 0.16; }
+.zone-dwl { fill: var(--bad); opacity: 0.32; }
+.curve.bad { stroke: var(--bad); }
+.pt-bad { fill: var(--bad); stroke: var(--surface); stroke-width: 2; }
+.sw-bad { background: var(--bad); }
 .pt { fill: var(--surface); stroke: var(--ink); stroke-width: 2; }
 .pt-ic { fill: var(--ic); stroke: var(--surface); stroke-width: 2; }
 .pt-opt { fill: var(--opt); stroke: var(--surface); stroke-width: 2; }
