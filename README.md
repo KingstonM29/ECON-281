@@ -4,7 +4,12 @@ Made by [KingstonM29](https://github.com/KingstonM29).
 
 An interactive study site for ECON 281 (Intermediate Microeconomics, MacEwan University, Fall 2026), organized by chapter.
 
-- **Dashboard**: countdown to the next quiz or midterm, the next week of classes, grade weights and your running grade.
+- **Start here dashboard**: the whole course as one story (people → firms → markets), a step-by-step learning path through every chapter with your progress, and a final-exam strip.
+- **Start here in every chapter**: a plain-English explanation before any math: the big question, the story, the words you need, the things to know, and how to answer the typical exam question.
+- **Formula sheet**: every formula in the course on one printable page, grouped by chapter, with what it means and when to use it.
+- **Every variable**: what every letter and abbreviation means (P, Q, q, MC, ATC, MRS, MPL, E, π…), searchable and filterable by chapter.
+- **Course exercises**: the official Chapter 6, 7, 8, 10 and 12 exercise handouts (and the Ch 7 & 8 review) with the suggested answers worked step by step.
+- **One colour per chapter** on a black background.
 - **Calendar**: every lecture, quiz, midterm and no-class day from the course outline. Click a day for details, and add your own study sessions.
 - **Course & grades**: instructor info, assessment table, grading scale and key policies. There's also a grade tracker that works out what you need on the final, and a place to enter your personal final exam date.
 - **Chapters 3, 4, 6, 7, 8, 10 and 12**: lessons with interactive graphs, practice problems with worked answers, a quiz, flashcards and a formula sheet.

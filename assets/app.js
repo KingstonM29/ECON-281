@@ -75,6 +75,8 @@ window.Study = (function () {
   function parse() {
     const h = decodeURIComponent((location.hash || '').slice(1));
     if (h === 'calendar' || h === 'course') return { view: h };
+    const sm = /^(formulas|variables)(?:-(ch\d+))?$/.exec(h);
+    if (sm) return { view: sm[1], ch: sm[2] || '' };
     const pm = /^prep-(\w+)$/.exec(h);
     if (pm && preps.find((x) => x.id === pm[1])) return { view: 'prep', id: pm[1] };
     const m = /^(ch\d+)(?:-(practice|quiz|cards|sheet))?$/.exec(h);
@@ -86,8 +88,11 @@ window.Study = (function () {
     renderNav(r);
     const main = document.getElementById('main');
     main.innerHTML = '';
+    document.body.dataset.ch = r.view === 'chapter' ? r.ch : '';
     ({ home: renderHome, calendar: renderCalendar, course: renderCourse })[r.view]?.(main);
-    if (r.view === 'chapter') renderChapter(main, chapters.find((c) => c.id === r.ch), r.tab);
+    if (r.view === 'formulas') renderFormulas(main, r.ch);
+    if (r.view === 'variables') renderVariables(main, r.ch);
+    if (r.view === 'chapter') { store.set('lastCh', r.ch); renderChapter(main, chapters.find((c) => c.id === r.ch), r.tab); }
     if (r.view === 'prep') renderPrep(main, preps.find((x) => x.id === r.id));
     document.body.classList.remove('nav-open');
     window.scrollTo(0, 0);
@@ -96,19 +101,23 @@ window.Study = (function () {
   function renderNav(r) {
     const nav = document.getElementById('nav');
     const cur = (on) => (on ? ' aria-current="page"' : '');
+    const prepLinks = preps.map((x) => { const a = course.assessments.find((y) => y.id === x.assessment); const ad = a && a.id === 'final' ? (store.get('finalDate', null) || {}).date : a && a.date; const n = ad ? daysFrom(ad) : null; if (n != null && n < 0 && !(r.view === 'prep' && r.id === x.id)) return ''; return `<a class="nav-link prep-link" href="#prep-${x.id}"${cur(r.view === 'prep' && r.id === x.id)}><span class="ico">✎</span>${esc(x.title)}${n != null && n >= 0 ? `<span class="nav-badge">${n === 0 ? 'Today' : n + 'd'}</span>` : ''}</a>`; }).join('');
     let html = `<div class="nav-group">
-      <a class="nav-link" href="#home"${cur(r.view === 'home')}><span class="ico">◧</span>Dashboard</a>
-      <a class="nav-link" href="#calendar"${cur(r.view === 'calendar')}><span class="ico">▦</span>Calendar</a>
-      <a class="nav-link" href="#course"${cur(r.view === 'course')}><span class="ico">≡</span>Course &amp; grades</a>${preps.map((x) => { const a = course.assessments.find((y) => y.id === x.assessment); const ad = a && a.id === 'final' ? (store.get('finalDate', null) || {}).date : a && a.date; const n = ad ? daysFrom(ad) : null; if (n != null && n < 0 && !(r.view === 'prep' && r.id === x.id)) return ''; return `<a class="nav-link prep-link" href="#prep-${x.id}"${cur(r.view === 'prep' && r.id === x.id)}><span class="ico">✎</span>${esc(x.title)}${n != null && n >= 0 ? `<span class="nav-badge">${n === 0 ? 'Today' : n + 'd'}</span>` : ''}</a>`; }).join('')}</div>`;
-    html += `<div class="nav-group"><div class="nav-group-title">Chapters</div>`;
+      <a class="nav-link" href="#home"${cur(r.view === 'home')}><span class="ico">◧</span>Start here</a>
+      <a class="nav-link" href="#formulas"${cur(r.view === 'formulas')}><span class="ico">ƒ</span>Formula sheet</a>
+      <a class="nav-link" href="#variables"${cur(r.view === 'variables')}><span class="ico">x</span>Every variable</a>${prepLinks}</div>`;
+    html += `<div class="nav-group"><div class="nav-group-title">Chapters, in order</div>`;
     for (const p of course.chapterPlan) {
       const c = chapters.find((x) => x.id === p.id);
       if (!c) { html += `<span class="nav-link soon"><span class="num">Ch ${p.number}</span>${esc(p.title)}</span>`; continue; }
-      html += `<a class="nav-link" href="#${c.id}"${cur(r.view === 'chapter' && r.ch === c.id && !r.tab)}><span class="num">Ch ${c.number}</span>${esc(c.title)}</a>`;
+      html += `<a class="nav-link ch-link" style="--chc:var(--${c.id})" href="#${c.id}"${cur(r.view === 'chapter' && r.ch === c.id && !r.tab)}><span class="num"><i class="chdot"></i>${c.number}</span>${esc(c.title)}</a>`;
       if (r.view === 'chapter' && r.ch === c.id) {
-        html += '<div class="nav-sub">' + TABS.slice(1).map(([t, name]) => `<a class="nav-link" href="#${c.id}-${t}"${cur(r.tab === t)}>${name}</a>`).join('') + '</div>';
+        html += `<div class="nav-sub" style="--chc:var(--${c.id})">` + TABS.slice(1).map(([t, name]) => `<a class="nav-link" href="#${c.id}-${t}"${cur(r.tab === t)}>${name}</a>`).join('') + '</div>';
       }
     }
+    html += `</div><div class="nav-group"><div class="nav-group-title">Course</div>
+      <a class="nav-link" href="#calendar"${cur(r.view === 'calendar')}><span class="ico">▦</span>Calendar</a>
+      <a class="nav-link" href="#course"${cur(r.view === 'course')}><span class="ico">≡</span>Course &amp; grades</a>`;
     nav.innerHTML = html + '</div>';
   }
 
@@ -139,58 +148,108 @@ window.Study = (function () {
   }
   const letterFor = (pct) => (course.gradeScale.find((r) => Math.round(pct) >= r[1]) || course.gradeScale[course.gradeScale.length - 1])[0];
 
-  /* ---------- Dashboard ---------- */
+  /* ---------- Dashboard: "Start here" for first-time learners ---------- */
+  const PARTS = [
+    { name: 'People', q: 'What do people buy?', ids: ['ch3', 'ch4'] },
+    { name: 'Firms', q: 'How do firms make things, and what does it cost?', ids: ['ch6', 'ch7'] },
+    { name: 'Markets', q: 'How many sellers are there, and what price do they set?', ids: ['ch8', 'ch10', 'ch12'] },
+  ];
+  function finalInfo() {
+    const fin = store.get('finalDate', null);
+    const n = fin && fin.date ? daysFrom(fin.date) : null;
+    return { fin, n };
+  }
   function renderHome(main) {
-    const all = events();
-    const t = iso(today());
-    const exams = all.filter((e) => ['quiz', 'midterm', 'final'].includes(e.type) && e.date >= t);
-    const next = exams[0];
-    const upcoming = all.filter((e) => (e.end || e.date) >= t).slice(0, 7);
+    const { fin, n } = finalInfo();
+    const B = window.BASICS || {};
+    const last = store.get('lastCh', null);
+    const lastC = last && chapters.find((c) => c.id === last);
+    const first = chapters[0];
+    const finalPrep = preps.find((x) => x.assessment === 'final');
     const gs = gradeSummary();
-    const finalSet = !!store.get('finalDate', null);
 
-    const nextHtml = next ? `
-      <div class="countdown">${daysFrom(next.date) === 0 ? '<span class="n today-n">Today</span><span class="u">' + esc(next.sub.split(' · ')[0]) + '</span>' : `<span class="n">${daysFrom(next.date)}</span><span class="u">${daysFrom(next.date) === 1 ? 'day' : 'days'}</span>`}</div>
-      <div class="next-body"><p class="eyebrow">Next assessment</p><h2>${esc(next.title)}</h2>
-        <p>${fmtDay(next.date, { weekday: 'long', month: 'long', day: 'numeric' })} · ${esc(next.sub)}</p>
-        <div class="btn-row">${(next.covers || []).filter(hasNotes).map((c) => `<a class="btn primary" href="#${c}">Study ${chName(c).split(' · ')[0]}</a><a class="btn" href="#${c}-quiz">Ch ${plan(c).number} quiz</a>`).join('')}<a class="btn ghost" href="#calendar">Open calendar</a></div>${preps.filter((x) => x.assessment === next.id).map((x) => `<a class="btn primary big-cta" href="#prep-${x.id}">✎ Practice test for ${esc(next.title)} (${x.questions.length} questions, ${x.minutes} min)</a>`).join('')}</div>`
-      : `<div class="next-body"><p class="eyebrow">Next assessment</p><h2>${finalSet ? 'Nothing scheduled' : 'Final exam (40%)'}</h2><p>${finalSet ? 'All term assessments are done.' : 'Lectures are over. Add your final exam date on the Course page to count down to it.'}</p>${finalSet ? '' : preps.filter((x) => x.assessment === 'final').map((x) => `<a class="btn primary big-cta" href="#prep-${x.id}">✎ Final exam prep: condensed review + ${x.questions.length}-question practice final (${x.minutes} min)</a>`).join('')}</div>`;
+    const finalTxt = fin && n != null && n >= 0 ? (n === 0 ? '<b>Today</b>' : n === 1 ? '<b>Tomorrow</b>' : `<b>${n} days</b> away`) + ` · ${fmtDay(fin.date, { weekday: 'short', month: 'short', day: 'numeric' })}${fin.time ? ', ' + esc(fin.time) : ''}`
+      : fin && n != null ? 'Done' : '<a href="#course">Add your exam date</a> to count down';
 
-    const upHtml = upcoming.map((e) => {
-      const n = daysFrom(e.date);
-      return `<li class="up up-${e.type}"><div class="up-date"><b>${D(e.date).getDate()}</b><span>${fmtDay(e.date, { month: 'short' })}</span></div>
-        <div class="up-main"><span class="pill p-${e.type}">${TYPE_LABEL[e.type]}</span><b>${esc(e.title)}</b><small>${esc(e.sub || '')}</small></div>
-        <span class="up-when">${inDays(n)}</span></li>`;
-    }).join('') || '<li class="muted">No upcoming dates.</li>';
+    const map = PARTS.map((part, i) => `<div class="map-part"><p class="map-step">Part ${i + 1} · ${part.name}</p><h3>${part.q}</h3>
+      <div class="map-chs">${part.ids.map((id) => { const c = chapters.find((x) => x.id === id); if (!c) return ''; return `<a class="map-ch" style="--chc:var(--${id})" href="#${id}"><span class="map-n">${c.number}</span><span><b>${esc(c.title)}</b><small>${B[id] ? B[id].question : ''}</small></span></a>`; }).join('')}</div></div>`).join('<div class="map-arrow" aria-hidden="true">→</div>');
 
-    const chCards = course.chapterPlan.map((p) => {
-      const c = chapters.find((x) => x.id === p.id);
-      const lect = course.schedule.filter((s) => s.ch === p.id || s.also === p.id).map((s) => s.date);
-      const when = lect.length ? `${fmtDay(lect[0], { month: 'short', day: 'numeric' })} – ${fmtDay(lect[lect.length - 1], { month: 'short', day: 'numeric' })}` : '';
-      if (!c) return `<article class="ch-tile soon"><div class="ch-num">${p.number}</div><div><p class="eyebrow">${esc(p.part)}</p><h3>${esc(p.title)}</h3><p class="muted small">Lectures ${when} · study notes coming soon</p></div></article>`;
-      const pr = progress(c);
-      return `<a class="ch-tile" href="#${c.id}"><div class="ch-num">${c.number}</div><div class="ch-tile-body"><p class="eyebrow">${esc(p.part)}</p><h3>${esc(c.title)}</h3>
-        <p class="muted small">Lectures ${when}</p>
-        <div class="meter" role="img" aria-label="${pr.pct}% studied"><i style="width:${pr.pct}%"></i></div>
-        <div class="stat-row"><span class="stat">Quiz best <b>${pr.best == null ? '–' : pr.best + '/' + c.quiz.length}</b></span><span class="stat">Cards <b>${pr.known}/${c.cards.length}</b></span><span class="stat">Practice <b>${pr.done}/${c.practice.length}</b></span></div></div></a>`;
+    const path = chapters.map((c, i) => {
+      const pr = progress(c), b = B[c.id] || {};
+      const seen = store.get('seen:' + c.id, false);
+      return `<li class="path-item" style="--chc:var(--${c.id})"><div class="path-num">${c.number}</div><div class="path-body">
+        <p class="eyebrow">Step ${i + 1} of ${chapters.length}${plan(c.id) ? ' · ' + esc(plan(c.id).part) : ''}</p><h3>${esc(c.title)}</h3>
+        ${b.question ? `<p class="path-q">${b.question}</p>` : ''}
+        <div class="path-steps"><span class="${seen ? 'ok' : ''}">${seen ? '✓' : '1'} Read the lesson</span><span class="${pr.done ? 'ok' : ''}">${pr.done ? '✓' : '2'} Practice ${pr.done}/${c.practice.length}</span><span class="${pr.best != null ? 'ok' : ''}">${pr.best != null ? '✓' : '3'} Quiz ${pr.best == null ? '' : pr.best + '/' + c.quiz.length}</span><span class="${pr.known ? 'ok' : ''}">${pr.known ? '✓' : '4'} Flashcards ${pr.known}/${c.cards.length}</span></div>
+        <div class="meter" role="img" aria-label="${pr.pct}% done"><i style="width:${pr.pct}%"></i></div></div>
+        <div class="path-go"><a class="btn primary" href="#${c.id}">${seen ? 'Open' : 'Start'} →</a><a class="btn ghost" href="#formulas-${c.id}">Formulas</a></div></li>`;
     }).join('');
 
-    const weights = course.assessments.map((a, i) => `<i class="w w${i}" style="flex:${a.weight}" title="${esc(a.name)} ${a.weight}%"></i>`).join('');
-    const wlegend = course.assessments.map((a, i) => `<span><i class="w w${i}"></i>${esc(a.short)} ${a.weight}%</span>`).join('');
+    main.innerHTML = `<div class="page home2">
+      <header class="home-hero">
+        <p class="eyebrow">${esc(course.code)} · ${esc(course.title)} · ${esc(course.term)}</p>
+        <h1>Learn it <span class="grad">from zero.</span></h1>
+        <p class="lede">The whole course is one story told in three parts: how <b>people</b> choose, how <b>firms</b> produce, and how <b>markets</b> set prices. Every chapter starts with a plain-English <b>Start here</b> before any math. Go in order and you'll have the full picture.</p>
+        <div class="btn-row">${lastC ? `<a class="btn primary big" href="#${lastC.id}">Continue: Ch ${lastC.number} ${esc(lastC.title)} →</a>` : first ? `<a class="btn primary big" href="#${first.id}">Start with Chapter ${first.number} →</a>` : ''}
+          <a class="btn big" href="#formulas">ƒ Formula sheet</a><a class="btn big" href="#variables">x Every variable</a></div>
+        <div class="final-strip"><span class="final-tag">Final exam</span><span>40% · 120 min · covers everything</span><span>${finalTxt}</span>${finalPrep ? `<a href="#prep-${finalPrep.id}">Practice final (${finalPrep.questions.length} Q) →</a>` : ''}</div>
+      </header>
 
-    main.innerHTML = `<div class="page">
-      <header class="hero"><p class="eyebrow">${esc(course.code)} · ${esc(course.title)} · ${esc(course.term)}</p><h1>Study Lab<span class="dot">.</span></h1></header>
-      <section class="next-card">${nextHtml}</section>
-      <div class="dash-grid">
-        <section class="panel"><div class="panel-head"><h2>Coming up</h2><a href="#calendar">Full calendar →</a></div><ul class="up-list">${upHtml}</ul></section>
-        <section class="panel"><div class="panel-head"><h2>Grade weights</h2><a href="#course">My grades →</a></div>
-          <div class="wbar">${weights}</div><div class="wlegend">${wlegend}</div>
-          <div class="grade-now">${gs.avg == null ? '<p class="muted">Enter your marks on the Course page to track your running grade. They stay on this device.</p>'
-            : `<div class="gbig">${gs.avg.toFixed(1)}%<span>${gs.letter}</span></div><p class="muted small">Running average over the ${+gs.weightDone.toFixed(1)}% of the course you've entered.</p>`}</div></section>
-      </div>
-      <section class="stack-sec"><div class="panel-head"><h2>Chapters</h2></div><div class="ch-grid">${chCards}</div></section>
-      <p class="local-note">Your quiz scores, flashcards, practice checkmarks, grades and calendar events are saved only in this browser. Other people using this site see their own.</p>
+      <section class="home-sec"><div class="sec-head"><h2>The whole course in one picture</h2><p class="muted">Each colour is one chapter. The colour follows you onto that chapter's pages.</p></div>
+        <div class="course-map">${map}</div></section>
+
+      <section class="home-sec"><div class="sec-head"><h2>Your learning path</h2><p class="muted">Each chapter uses ideas from the one before it, so go top to bottom. Your ticks are saved on this device only.</p></div>
+        <ol class="path">${path}</ol></section>
+
+      <section class="home-sec"><div class="sec-head"><h2>Study tools</h2></div>
+        <div class="tool-grid">
+          <a class="tool" href="#formulas"><span class="tool-ico">ƒ</span><b>Formula sheet</b><span>Every formula in the course on one page, grouped by chapter, with what it means and when to use it.</span></a>
+          <a class="tool" href="#variables"><span class="tool-ico">x</span><b>Every variable</b><span>What every letter means: P, Q, q, MC, ATC, MRS, MPL, E, π… Search it or filter by chapter.</span></a>
+          ${finalPrep ? `<a class="tool" href="#prep-${finalPrep.id}"><span class="tool-ico">✎</span><b>Final exam prep</b><span>One-page review of every chapter and a ${finalPrep.questions.length}-question timed practice final with worked answers.</span></a>` : ''}
+          <a class="tool" href="#course"><span class="tool-ico">≡</span><b>Course &amp; grades</b><span>${gs.avg == null ? 'Enter your marks and see what you need on the final.' : `Running grade: <b>${gs.avg.toFixed(1)}% (${gs.letter})</b>. See what you need on the final.`}</span></a>
+        </div></section>
+      <p class="local-note">Everything you tick, score or enter is saved only in this browser. Other people using this site see their own.</p>
     </div>`;
+  }
+
+  /* ---------- Formula sheet: every formula in the course ---------- */
+  function sheetNav(base, sel) {
+    return `<nav class="chip-row sheet-nav"><a class="chip${!sel ? ' on' : ''}" href="#${base}">All chapters</a>${chapters.map((c) => `<a class="chip ch-chip${sel === c.id ? ' on' : ''}" style="--chc:var(--${c.id})" href="#${base}-${c.id}"><i class="chdot"></i>Ch ${c.number}</a>`).join('')}</nav>`;
+  }
+  function renderFormulas(main, sel) {
+    const S = (window.MASTER_SHEET || []).filter((s) => !sel || s.ch === sel);
+    main.innerHTML = `<div class="page sheet-page"><header class="ch-head"><p class="eyebrow">Study tool</p><h1>Formula sheet</h1>
+      <p class="lede">Every formula in the course, in chapter order. Each row says what the formula is, what it means in plain English, and when you'd use it. Not sure what a letter means? Check <a href="#variables${sel ? '-' + sel : ''}">Every variable</a>.</p>
+      <div class="btn-row"><button class="btn" id="print">Print this sheet</button></div></header>
+      ${sheetNav('formulas', sel)}
+      ${S.map((s) => { const c = chapters.find((x) => x.id === s.ch); if (!c) return ''; return `<section class="sheet-ch" style="--chc:var(--${s.ch})" id="sheet-${s.ch}"><header class="sheet-ch-head"><span class="sheet-n">${c.number}</span><div><h2>${esc(c.title)}</h2>${window.BASICS?.[s.ch] ? `<p class="muted">${window.BASICS[s.ch].question}</p>` : ''}</div><a class="btn ghost" href="#${s.ch}-sheet">Worked examples →</a></header>
+        ${s.groups.map(([g, rows]) => `<h3 class="sheet-g">${g}</h3><div class="sheet-table" role="table"><div class="st-row st-head" role="row"><span role="columnheader">Name</span><span role="columnheader">Formula</span><span role="columnheader">In plain English</span><span role="columnheader">Use it when</span></div>
+          ${rows.map(([n, f, p, w]) => `<div class="st-row" role="row"><span class="st-name" role="cell">${n}</span><span class="st-f" role="cell">${f}</span><span class="st-p" role="cell">${p}</span><span class="st-w" role="cell">${w}</span></div>`).join('')}</div>`).join('')}</section>`; }).join('')}
+    </div>`;
+    main.querySelector('#print').onclick = () => window.print();
+  }
+
+  /* ---------- Variables: every symbol in the course ---------- */
+  function renderVariables(main, sel) {
+    const all = window.VARIABLES || [];
+    const groups = [...new Set(all.map((v) => v.group))];
+    const chPill = (id) => { const c = chapters.find((x) => x.id === id); return c ? `<a class="vpill" style="--chc:var(--${id})" href="#${id}">Ch ${c.number}</a>` : ''; };
+    main.innerHTML = `<div class="page sheet-page"><header class="ch-head"><p class="eyebrow">Study tool</p><h1>Every variable</h1>
+      <p class="lede">What every letter and abbreviation in the course means, in plain words, with an example. Type to search, or pick a chapter to see only its variables.</p></header>
+      <input class="vsearch" id="vsearch" type="search" placeholder="Search, e.g. MC, elasticity, labour" aria-label="Search variables">
+      ${sheetNav('variables', sel)}
+      <div class="same-letter"><h3>Same letter, different meaning</h3><div class="sl-grid">${(window.SAME_LETTER || []).map(([l, a, b]) => `<div><b>${l}</b><span>${a}</span><span>${b}</span></div>`).join('')}</div></div>
+      <div id="vlist"></div></div>`;
+    const list = main.querySelector('#vlist'), inp = main.querySelector('#vsearch');
+    const strip = (s) => s.replace(/<[^>]+>/g, '').toLowerCase();
+    function draw() {
+      const q = inp.value.trim().toLowerCase();
+      const rows = all.filter((v) => (!sel || v.chs.includes(sel)) && (!q || strip(v.sym + ' ' + v.name + ' ' + v.plain).includes(q)));
+      list.innerHTML = groups.map((g) => { const rs = rows.filter((v) => v.group === g); if (!rs.length) return ''; return `<section class="vgroup"><h2>${g}</h2><div class="vtable">
+        ${rs.map((v) => `<div class="vrow" style="--chc:var(--${v.chs[0]})"><div class="vsym">${v.sym}</div><div class="vbody"><b>${v.name}</b><p>${v.plain}</p>${v.ex ? `<p class="vex">e.g. ${v.ex}</p>` : ''}</div><div class="vchs">${v.chs.map(chPill).join('')}</div></div>`).join('')}</div></section>`; }).join('') || '<p class="muted">No variables match that search.</p>';
+    }
+    inp.addEventListener('input', draw);
+    draw();
   }
 
   /* ---------- Calendar ---------- */
@@ -366,22 +425,41 @@ window.Study = (function () {
       ${f.alt ? `<div class="fx-alt"><span class="tag">Other ways to get it</span><ul>${f.alt.map((x) => `<li>${x}</li>`).join('')}</ul></div>` : ''}
       ${f.mistake ? `<p class="fx-trap"><b>Watch out:</b> ${f.mistake}</p>` : ''}</article>`;
   }
+  function startHere(ch) {
+    const b = window.BASICS?.[ch.id];
+    if (!b) return '';
+    const vars = (window.VARIABLES || []).filter((v) => v.chs.includes(ch.id));
+    return `<section class="start-here"><p class="sh-tag">Start here · Chapter ${ch.number} in plain English</p>
+      <h2 class="sh-q">${b.question}</h2>
+      <div class="sh-story"><h3>The story</h3><p>${b.story}</p></div>
+      <div class="sh-grid">
+        <div class="sh-box"><h3>Words you need</h3><dl class="sh-words">${b.words.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div>
+        <div class="sh-col">
+          <div class="sh-box"><h3>The ${b.know.length} things to know</h3><ol class="sh-know">${b.know.map((k) => `<li>${k}</li>`).join('')}</ol></div>
+          <div class="sh-box"><h3>How to answer the typical exam question</h3><ol class="sh-steps">${b.steps.map((k) => `<li>${k}</li>`).join('')}</ol></div>
+        </div>
+      </div>
+      ${vars.length ? `<div class="sh-vars"><h3>Letters used in this chapter</h3><div class="sh-varlist">${vars.map((v) => `<span><b>${v.sym}</b> ${v.name}</span>`).join('')}</div></div>` : ''}
+      <div class="btn-row"><a class="btn primary" href="#${ch.id}" data-jump-lessons>Read the full lessons ↓</a><a class="btn" href="#formulas-${ch.id}">This chapter's formulas</a><a class="btn" href="#variables-${ch.id}">This chapter's variables</a></div></section>`;
+  }
   function lessons(view, ch) {
     const toc = ch.sections.map((s) => `<button class="chip" data-jump="${ch.id}-${s.id}">${esc(s.num)} ${esc(s.title)}</button>`).join('');
-    view.innerHTML = `<p class="lede">${ch.intro}</p><div class="toc">${toc}</div>` +
+    store.set('seen:' + ch.id, true);
+    view.innerHTML = startHere(ch) + `<h2 class="lessons-title">The full lessons</h2><p class="lede">${ch.intro}</p><div class="toc">${toc}</div>` +
       ch.sections.map((s) => `<section class="lesson" id="${ch.id}-${s.id}"><h2><span class="sec">${esc(s.num)}</span>${esc(s.title)}</h2>
         <div class="prose">${s.html}</div>
         ${fxFor(ch, s.id).length ? `<div class="fx-block"><h3 class="fx-title">Formulas in ${esc(s.num)}, with worked examples</h3><div class="fx-grid">${fxFor(ch, s.id).map(fxCard).join('')}</div></div>` : ''}
         ${s.takeaways ? `<div class="takeaways"><h4>Takeaways</h4><ul>${s.takeaways.map((t) => `<li>${t}</li>`).join('')}</ul></div>` : ''}</section>`).join('') +
       `<div class="btn-row"><a class="btn primary" href="#${ch.id}-practice">Next: practice problems →</a></div>`;
     view.querySelectorAll('[data-jump]').forEach((b) => b.addEventListener('click', () => document.getElementById(b.dataset.jump).scrollIntoView()));
+    view.querySelectorAll('[data-jump-lessons]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); view.querySelector('.lessons-title').scrollIntoView(); }));
     mountWidgets(view);
   }
 
   function practice(view, ch) {
     const key = 'done:' + ch.id;
     const done = new Set(store.get(key, []));
-    view.innerHTML = `<p class="lede">Questions from the worksheets and the Chapter ${ch.number} exercises. Try each part first, then open the answer. Tick a problem off when you've done it; the tick is saved on this device.</p>
+    view.innerHTML = `<p class="lede">The worksheets and the official Chapter ${ch.number} exercises, with every answer worked step by step. Try each part first, then open the answer. Tick a problem off when you've done it; the tick is saved on this device.</p>
       ${(window.FORMULA_DRILLS || {})[ch.id] ? `<div data-widget="formulaDrill" data-ch="${ch.id}"></div>` : ''}
       <div class="toc">${ch.practice.map((p, i) => `<button class="chip${done.has(i) ? ' done' : ''}" data-jump="${ch.id}-p${i}">${done.has(i) ? '✓ ' : ''}${esc(p.short || p.title)}</button>`).join('')}</div>` +
       ch.practice.map((p, i) => `<article class="problem" id="${ch.id}-p${i}"><div class="problem-head"><span class="src">${esc(p.source)}</span><h3>${esc(p.title)}</h3>
@@ -609,7 +687,12 @@ window.Study = (function () {
     document.querySelectorAll('[data-theme-set]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.themeSet === t)));
   }
   function boot() {
-    chapters.forEach((c) => { const wp = window.WORD_PROBLEMS?.[c.id]; if (wp && !c._wp) { c.practice = c.practice.concat(wp); c._wp = true; } });
+    chapters.forEach((c) => {
+      if (c._wp) return;
+      const ex = Object.entries(window.EXERCISES || {}).filter(([k]) => k === c.id || k.startsWith(c.id + ':')).flatMap(([, v]) => v);
+      c.practice = c.practice.concat(ex, window.WORD_PROBLEMS?.[c.id] || []);
+      c._wp = true;
+    });
     applyTheme(store.get('theme', 'dark') === 'light' ? 'light' : 'dark');
     document.querySelectorAll('[data-theme-set]').forEach((b) => b.addEventListener('click', () => { store.set('theme', b.dataset.themeSet); applyTheme(b.dataset.themeSet); }));
     document.getElementById('menu').addEventListener('click', () => document.body.classList.toggle('nav-open'));
