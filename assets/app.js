@@ -75,6 +75,8 @@ window.Study = (function () {
   function parse() {
     const h = decodeURIComponent((location.hash || '').slice(1));
     if (h === 'calendar' || h === 'course') return { view: h };
+    const wm = /^walk(?:-(ch\d+))?(?:\/(\d+))?$/.exec(h);
+    if (wm) return { view: 'walk', ch: wm[1] || '', idx: wm[2] != null ? +wm[2] : null };
     const sm = /^(formulas|variables)(?:-(ch\d+))?$/.exec(h);
     if (sm) return { view: sm[1], ch: sm[2] || '' };
     const pm = /^prep-(\w+)$/.exec(h);
@@ -92,6 +94,7 @@ window.Study = (function () {
     ({ home: renderHome, calendar: renderCalendar, course: renderCourse })[r.view]?.(main);
     if (r.view === 'formulas') renderFormulas(main, r.ch);
     if (r.view === 'variables') renderVariables(main, r.ch);
+    if (r.view === 'walk' && window.WalkView) window.WalkView.render(main, r.ch, r.idx, { chapters, store, esc });
     if (r.view === 'chapter') { store.set('lastCh', r.ch); renderChapter(main, chapters.find((c) => c.id === r.ch), r.tab); }
     if (r.view === 'prep') renderPrep(main, preps.find((x) => x.id === r.id));
     document.body.classList.remove('nav-open');
@@ -104,6 +107,7 @@ window.Study = (function () {
     const prepLinks = preps.map((x) => { const a = course.assessments.find((y) => y.id === x.assessment); const ad = a && a.id === 'final' ? (store.get('finalDate', null) || {}).date : a && a.date; const n = ad ? daysFrom(ad) : null; if (n != null && n < 0 && !(r.view === 'prep' && r.id === x.id)) return ''; return `<a class="nav-link prep-link" href="#prep-${x.id}"${cur(r.view === 'prep' && r.id === x.id)}><span class="ico">✎</span>${esc(x.title)}${n != null && n >= 0 ? `<span class="nav-badge">${n === 0 ? 'Today' : n + 'd'}</span>` : ''}</a>`; }).join('');
     let html = `<div class="nav-group">
       <a class="nav-link" href="#home"${cur(r.view === 'home')}><span class="ico">◧</span>Start here</a>
+      <a class="nav-link" href="#walk"${cur(r.view === 'walk')}><span class="ico">✚</span>Math walkthroughs</a>
       <a class="nav-link" href="#formulas"${cur(r.view === 'formulas')}><span class="ico">ƒ</span>Formula sheet</a>
       <a class="nav-link" href="#variables"${cur(r.view === 'variables')}><span class="ico">x</span>Every variable</a>${prepLinks}</div>`;
     html += `<div class="nav-group"><div class="nav-group-title">Chapters, in order</div>`;
@@ -182,7 +186,7 @@ window.Study = (function () {
         ${b.question ? `<p class="path-q">${b.question}</p>` : ''}
         <div class="path-steps"><span class="${seen ? 'ok' : ''}">${seen ? '✓' : '1'} Read the lesson</span><span class="${pr.done ? 'ok' : ''}">${pr.done ? '✓' : '2'} Practice ${pr.done}/${c.practice.length}</span><span class="${pr.best != null ? 'ok' : ''}">${pr.best != null ? '✓' : '3'} Quiz ${pr.best == null ? '' : pr.best + '/' + c.quiz.length}</span><span class="${pr.known ? 'ok' : ''}">${pr.known ? '✓' : '4'} Flashcards ${pr.known}/${c.cards.length}</span></div>
         <div class="meter" role="img" aria-label="${pr.pct}% done"><i style="width:${pr.pct}%"></i></div></div>
-        <div class="path-go"><a class="btn primary" href="#${c.id}">${seen ? 'Open' : 'Start'} →</a><a class="btn ghost" href="#formulas-${c.id}">Formulas</a></div></li>`;
+        <div class="path-go"><a class="btn primary" href="#${c.id}">${seen ? 'Open' : 'Start'} →</a><a class="btn ghost" href="#walk-${c.id}">Math steps</a><a class="btn ghost" href="#formulas-${c.id}">Formulas</a></div></li>`;
     }).join('');
 
     main.innerHTML = `<div class="page home2">
@@ -191,7 +195,7 @@ window.Study = (function () {
         <h1>Learn it <span class="grad">from zero.</span></h1>
         <p class="lede">The whole course is one story told in three parts: how <b>people</b> choose, how <b>firms</b> produce, and how <b>markets</b> set prices. Every chapter starts with a plain-English <b>Start here</b> before any math. Go in order and you'll have the full picture.</p>
         <div class="btn-row">${lastC ? `<a class="btn primary big" href="#${lastC.id}">Continue: Ch ${lastC.number} ${esc(lastC.title)} →</a>` : first ? `<a class="btn primary big" href="#${first.id}">Start with Chapter ${first.number} →</a>` : ''}
-          <a class="btn big" href="#formulas">ƒ Formula sheet</a><a class="btn big" href="#variables">x Every variable</a></div>
+          <a class="btn big" href="#walk">✚ Math walkthroughs</a><a class="btn big" href="#formulas">ƒ Formula sheet</a><a class="btn big" href="#variables">x Every variable</a></div>
         <div class="final-strip"><span class="final-tag">Final exam</span><span>40% · 120 min · covers everything</span><span>${finalTxt}</span>${finalPrep ? `<a href="#prep-${finalPrep.id}">Practice final (${finalPrep.questions.length} Q) →</a>` : ''}</div>
       </header>
 
@@ -203,6 +207,7 @@ window.Study = (function () {
 
       <section class="home-sec"><div class="sec-head"><h2>Study tools</h2></div>
         <div class="tool-grid">
+          <a class="tool tool-wide" href="#walk"><span class="tool-ico">✚</span><b>Math walkthroughs (${(window.WALKS || []).length} problem types)</b><span>Exam-style math, one small step at a time. Type each answer, get a hint if you're stuck, and get new numbers every time. Best way to practise for a math-heavy final.</span></a>
           <a class="tool" href="#formulas"><span class="tool-ico">ƒ</span><b>Formula sheet</b><span>Every formula in the course on one page, grouped by chapter, with what it means and when to use it.</span></a>
           <a class="tool" href="#variables"><span class="tool-ico">x</span><b>Every variable</b><span>What every letter means: P, Q, q, MC, ATC, MRS, MPL, E, π… Search it or filter by chapter.</span></a>
           ${finalPrep ? `<a class="tool" href="#prep-${finalPrep.id}"><span class="tool-ico">✎</span><b>Final exam prep</b><span>One-page review of every chapter and a ${finalPrep.questions.length}-question timed practice final with worked answers.</span></a>` : ''}
@@ -440,7 +445,7 @@ window.Study = (function () {
         </div>
       </div>
       ${vars.length ? `<div class="sh-vars"><h3>Letters used in this chapter</h3><div class="sh-varlist">${vars.map((v) => `<span><b>${v.sym}</b> ${v.name}</span>`).join('')}</div></div>` : ''}
-      <div class="btn-row"><a class="btn primary" href="#${ch.id}" data-jump-lessons>Read the full lessons ↓</a><a class="btn" href="#formulas-${ch.id}">This chapter's formulas</a><a class="btn" href="#variables-${ch.id}">This chapter's variables</a></div></section>`;
+      <div class="btn-row"><a class="btn primary" href="#${ch.id}" data-jump-lessons>Read the full lessons ↓</a><a class="btn" href="#walk-${ch.id}">Walk through a problem</a><a class="btn" href="#formulas-${ch.id}">This chapter's formulas</a><a class="btn" href="#variables-${ch.id}">This chapter's variables</a></div></section>`;
   }
   function lessons(view, ch) {
     const toc = ch.sections.map((s) => `<button class="chip" data-jump="${ch.id}-${s.id}">${esc(s.num)} ${esc(s.title)}</button>`).join('');
@@ -456,10 +461,17 @@ window.Study = (function () {
     mountWidgets(view);
   }
 
+  function walkBox(ch) {
+    const ws = (window.WALKS || []).map((w, i) => ({ w, i })).filter(({ w }) => w.ch === ch.id);
+    if (!ws.length) return '';
+    return `<section class="walk-box"><div><p class="sh-tag">Step-by-step math</p><h3>Walk through a Chapter ${ch.number} problem</h3><p class="muted">Each one is broken into small steps you type in yourself, with hints. New numbers every time.</p></div>
+      <div class="walk-links">${ws.map(({ w, i }) => `<a class="btn" href="#walk-${ch.id}/${i}">${esc(w.title)} →</a>`).join('')}</div></section>`;
+  }
   function practice(view, ch) {
     const key = 'done:' + ch.id;
     const done = new Set(store.get(key, []));
     view.innerHTML = `<p class="lede">The worksheets and the official Chapter ${ch.number} exercises, with every answer worked step by step. Try each part first, then open the answer. Tick a problem off when you've done it; the tick is saved on this device.</p>
+      ${walkBox(ch)}
       ${(window.FORMULA_DRILLS || {})[ch.id] ? `<div data-widget="formulaDrill" data-ch="${ch.id}"></div>` : ''}
       <div class="toc">${ch.practice.map((p, i) => `<button class="chip${done.has(i) ? ' done' : ''}" data-jump="${ch.id}-p${i}">${done.has(i) ? '✓ ' : ''}${esc(p.short || p.title)}</button>`).join('')}</div>` +
       ch.practice.map((p, i) => `<article class="problem" id="${ch.id}-p${i}"><div class="problem-head"><span class="src">${esc(p.source)}</span><h3>${esc(p.title)}</h3>
