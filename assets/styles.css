@@ -910,3 +910,47 @@ body[data-ch]:not([data-ch=""]) .ch-head { border-left: 5px solid var(--accent);
 .walk-links .btn { justify-content: space-between; text-align: left; }
 .tool-wide { grid-column: 1 / -1; border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
 @media (max-width: 720px) { .walk-box { grid-template-columns: minmax(0, 1fr); } .wk-result { grid-template-columns: minmax(0, 1fr); } }
+
+/* Walkthroughs that teach: colour-tagged numbers, givens, formula → plug-in → work */
+:root { --gv0: #60A5FA; --gv1: #FB923C; --gv2: #34D399; --gv3: #F472B6; --gv4: #FACC15; --gv5: #A78BFA; --gv6: #22D3EE; }
+:root[data-theme="light"] { --gv0: #1D4ED8; --gv1: #C2410C; --gv2: #047857; --gv3: #BE185D; --gv4: #A16207; --gv5: #6D28D9; --gv6: #0E7490; }
+.gv { color: var(--gc); background: color-mix(in srgb, var(--gc) 14%, transparent); border: 1px solid color-mix(in srgb, var(--gc) 40%, transparent); border-radius: 6px; padding: 0 5px; font: 700 0.95em var(--font-mono); white-space: nowrap; transition: box-shadow .12s; }
+.sv { color: var(--ink); background: var(--surface-2); border: 1px dashed var(--ink-2); border-radius: 6px; padding: 0 5px; font: 700 0.95em var(--font-mono); white-space: nowrap; transition: box-shadow .12s; }
+.sv small { font: 600 10px var(--font-mono); color: var(--ink-2); margin-left: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+.gv.hl, .sv.hl { box-shadow: 0 0 0 2px var(--gc, var(--ink)), 0 0 14px var(--gc, var(--ink)); }
+.wk-mode { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 8px; max-width: 640px; }
+.wk-mode button { display: grid; gap: 2px; text-align: left; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); font: 400 14px var(--font-body); cursor: pointer; }
+.wk-mode button b { color: var(--ink); font: 700 16px var(--font-display); }
+.wk-mode button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.wk-mode button[aria-pressed="true"] b { color: var(--accent); }
+.wk-givens { padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); display: grid; gap: 8px; }
+.wk-givens h3 { font: 700 13px var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--chc); }
+.wk-givens dl { margin: 0; display: grid; gap: 6px; }
+.wk-givens dl > div { display: grid; grid-template-columns: minmax(70px, auto) auto minmax(0, 1fr); gap: 10px; align-items: baseline; }
+.wk-givens dt { font: 700 15px var(--font-mono); color: var(--ink); }
+.wk-givens dd { margin: 0; }
+.wk-givens dd.gm { color: var(--ink-2); font-size: 15px; }
+@media (max-width: 560px) { .wk-givens dl > div { grid-template-columns: auto auto; } .wk-givens dd.gm { grid-column: 1 / -1; } }
+.wk-title { display: flex; align-items: baseline; gap: 4px; flex-wrap: wrap; }
+.wk-title h4 { font-size: 17px; }
+.wk-step.locked .wk-title h4 { color: var(--ink-2); }
+.wk-learn { display: grid; gap: 8px; }
+.wk-learn:empty { display: none; }
+.wk-goal { color: var(--ink); font-size: 16px; line-height: 1.55; }
+.wk-formula, .wk-plug, .wk-work, .wk-ask { display: grid; gap: 4px; padding: 10px 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); }
+.wk-formula > span:last-child { font: 600 16px/1.6 var(--font-mono); color: var(--chc); }
+.wk-plug > span:last-child { font: 600 16px/2 var(--font-mono); }
+.wk-work { border-color: color-mix(in srgb, var(--opt) 45%, transparent); }
+.wk-step.shown .wk-work { border-color: color-mix(in srgb, var(--warn) 45%, transparent); }
+.wk-work > span:nth-child(2) { font: 600 16px/2 var(--font-mono); }
+.wk-work b { color: var(--opt); font-size: 18px; }
+.wk-step.shown .wk-work b { color: var(--warn); }
+.wk-solve { font: 500 14px var(--font-mono); color: var(--ink-2); }
+.wk-ask { border-color: color-mix(in srgb, var(--chc) 50%, transparent); }
+.wk-ask > span:last-child { font-weight: 600; }
+.wk-lbl { font: 700 11px var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-2); }
+.wk-why { color: var(--ink-2); font-size: 15.5px; border-left: 3px solid var(--chc); padding-left: 10px; }
+.wk-recipe { display: grid; gap: 6px; margin: 10px 0 12px; padding: 12px 14px; border-radius: 10px; background: var(--surface-2); }
+.wk-recipe p { margin: 0 !important; color: var(--ink) !important; }
+.wk-recipe ol { margin: 0; padding-left: 1.3em; display: grid; gap: 4px; color: var(--ink-2); font-size: 15px; }
+.wk-recipe ol b { color: var(--ink); }
