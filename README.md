@@ -2,6 +2,15 @@
 
 Made by [KingstonM29](https://github.com/KingstonM29).
 
+**Final prep** (the home page) is one path in five steps, black with checkmarks for progress:
+1. **Summary**: each chapter in three lines, plus what the test could ask and which formula each question needs.
+2. **Formula sheet**: every formula as "if they ask for ___ and give you ___ → use ___", with an example.
+3. **Memorize**: a 4-step method, question → formula flashcards and memory hooks.
+4. **Solve from the choices**: for each question type, how to test the four multiple-choice answers, worked on real questions.
+5. **Practice final**: 30 math questions, new numbers every time.
+
+The full chapter notes and the other tools below are still there.
+
 An interactive study site for ECON 281 (Intermediate Microeconomics, MacEwan University, Fall 2026), organized by chapter.
 
 - **Start here dashboard**: the whole course as one story (people → firms → markets), a step-by-step learning path through every chapter with your progress, and a final-exam strip.

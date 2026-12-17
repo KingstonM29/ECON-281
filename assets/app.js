@@ -75,7 +75,7 @@ window.Study = (function () {
   function parse() {
     const h = decodeURIComponent((location.hash || '').slice(1));
     if (h === 'calendar' || h === 'course') return { view: h };
-    if (h === 'guide' || h === 'mathfinal') return { view: h };
+    if (['guide', 'mathfinal', 'summary', 'fsheet', 'memorize', 'solve'].includes(h)) return { view: h };
     const wm = /^walk(?:-(ch\d+))?(?:\/(\d+))?(?:\/(teach|test|exam))?$/.exec(h);
     if (wm) return { view: 'walk', ch: wm[1] || '', idx: wm[2] != null ? +wm[2] : null, mode: wm[3] || null };
     const sm = /^(formulas|variables)(?:-(ch\d+))?$/.exec(h);
@@ -92,7 +92,8 @@ window.Study = (function () {
     const main = document.getElementById('main');
     main.innerHTML = '';
     document.body.dataset.ch = r.view === 'chapter' ? r.ch : '';
-    ({ home: renderHome, calendar: renderCalendar, course: renderCourse })[r.view]?.(main);
+    const FP = window.FinalPrep;
+    ({ home: FP ? FP.renderPlan : renderHome, summary: FP && FP.renderSummary, fsheet: FP && FP.renderSheet, memorize: FP && FP.renderMemorize, solve: FP && FP.renderSolve, calendar: renderCalendar, course: renderCourse })[r.view]?.(main);
     if (r.view === 'formulas') renderFormulas(main, r.ch);
     if (r.view === 'variables') renderVariables(main, r.ch);
     if (r.view === 'walk' && window.WalkView) window.WalkView.render(main, r.ch, r.idx, { chapters, store, esc }, r.mode);
@@ -107,26 +108,24 @@ window.Study = (function () {
   function renderNav(r) {
     const nav = document.getElementById('nav');
     const cur = (on) => (on ? ' aria-current="page"' : '');
-    const prepLinks = preps.map((x) => { const a = course.assessments.find((y) => y.id === x.assessment); const ad = a && a.id === 'final' ? (store.get('finalDate', null) || {}).date : a && a.date; const n = ad ? daysFrom(ad) : null; if (n != null && n < 0 && !(r.view === 'prep' && r.id === x.id)) return ''; return `<a class="nav-link prep-link" href="#prep-${x.id}"${cur(r.view === 'prep' && r.id === x.id)}><span class="ico">✎</span>${esc(x.title)}${n != null && n >= 0 ? `<span class="nav-badge">${n === 0 ? 'Today' : n + 'd'}</span>` : ''}</a>`; }).join('');
-    let html = `<div class="nav-group">
-      <a class="nav-link nav-hot" href="#guide"${cur(r.view === 'guide')}><span class="ico">★</span>Final study guide</a>
-      <a class="nav-link nav-hot" href="#mathfinal"${cur(r.view === 'mathfinal')}><span class="ico">✎</span>Math practice final</a>
-      <a class="nav-link" href="#home"${cur(r.view === 'home')}><span class="ico">◧</span>Start here</a>
-      <a class="nav-link" href="#walk"${cur(r.view === 'walk')}><span class="ico">✚</span>Math walkthroughs</a>
-      <a class="nav-link" href="#formulas"${cur(r.view === 'formulas')}><span class="ico">ƒ</span>Formula sheet</a>
-      <a class="nav-link" href="#variables"${cur(r.view === 'variables')}><span class="ico">x</span>Every variable</a>${prepLinks}</div>`;
-    html += `<div class="nav-group"><div class="nav-group-title">Chapters, in order</div>`;
+    const steps = window.FinalPrep ? window.FinalPrep.stepsForNav() : [];
+    let html = `<div class="nav-group"><div class="nav-group-title">Final prep</div>
+      <a class="nav-link" href="#home"${cur(r.view === 'home')}><span class="nk">◧</span>Your plan</a>
+      ${steps.map((st) => `<a class="nav-link" href="#${st.id}"${cur(r.view === st.id)}><span class="nk${st.done ? ' on' : ''}">${st.done ? '✓' : st.n}</span>${st.title}</a>`).join('')}</div>`;
+    html += `<div class="nav-group"><div class="nav-group-title">Chapter notes</div>`;
     for (const p of course.chapterPlan) {
       const c = chapters.find((x) => x.id === p.id);
-      if (!c) { html += `<span class="nav-link soon"><span class="num">Ch ${p.number}</span>${esc(p.title)}</span>`; continue; }
-      html += `<a class="nav-link ch-link" style="--chc:var(--${c.id})" href="#${c.id}"${cur(r.view === 'chapter' && r.ch === c.id && !r.tab)}><span class="num"><i class="chdot"></i>${c.number}</span>${esc(c.title)}</a>`;
+      if (!c) continue;
+      html += `<a class="nav-link" href="#${c.id}"${cur(r.view === 'chapter' && r.ch === c.id && !r.tab)}><span class="num">Ch ${c.number}</span>${esc(c.title)}</a>`;
       if (r.view === 'chapter' && r.ch === c.id) {
-        html += `<div class="nav-sub" style="--chc:var(--${c.id})">` + TABS.slice(1).map(([t, name]) => `<a class="nav-link" href="#${c.id}-${t}"${cur(r.tab === t)}>${name}</a>`).join('') + '</div>';
+        html += '<div class="nav-sub">' + TABS.slice(1).map(([t, name]) => `<a class="nav-link" href="#${c.id}-${t}"${cur(r.tab === t)}>${name}</a>`).join('') + '</div>';
       }
     }
-    html += `</div><div class="nav-group"><div class="nav-group-title">Course</div>
-      <a class="nav-link" href="#calendar"${cur(r.view === 'calendar')}><span class="ico">▦</span>Calendar</a>
-      <a class="nav-link" href="#course"${cur(r.view === 'course')}><span class="ico">≡</span>Course &amp; grades</a>`;
+    html += `</div><div class="nav-group"><div class="nav-group-title">More</div>
+      <a class="nav-link" href="#walk"${cur(r.view === 'walk')}>Math walkthroughs</a>
+      <a class="nav-link" href="#guide"${cur(r.view === 'guide')}>Detailed study guide</a>
+      <a class="nav-link" href="#calendar"${cur(r.view === 'calendar')}>Calendar</a>
+      <a class="nav-link" href="#course"${cur(r.view === 'course')}>Course &amp; grades</a>`;
     nav.innerHTML = html + '</div>';
   }
 
@@ -705,13 +704,14 @@ window.Study = (function () {
     document.querySelectorAll('[data-theme-set]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.themeSet === t)));
   }
   function boot() {
+    if (window.FinalPrep) window.FinalPrep.init({ chapters, store, esc, renderNav: () => renderNav(parse()) });
     chapters.forEach((c) => {
       if (c._wp) return;
       const ex = Object.entries(window.EXERCISES || {}).filter(([k]) => k === c.id || k.startsWith(c.id + ':')).flatMap(([, v]) => v);
       c.practice = c.practice.concat(ex, window.WORD_PROBLEMS?.[c.id] || []);
       c._wp = true;
     });
-    applyTheme(store.get('theme', 'dark') === 'light' ? 'light' : 'dark');
+    applyTheme('dark');
     document.querySelectorAll('[data-theme-set]').forEach((b) => b.addEventListener('click', () => { store.set('theme', b.dataset.themeSet); applyTheme(b.dataset.themeSet); }));
     document.getElementById('menu').addEventListener('click', () => document.body.classList.toggle('nav-open'));
     document.getElementById('scrim').addEventListener('click', () => document.body.classList.remove('nav-open'));
