@@ -650,7 +650,7 @@ window.Study = (function () {
     function start(order, timed) {
       answers = {};
       box.innerHTML = `<div class="test-bar"><span id="t-progress">0/${order.length} answered</span>${timed ? '<span class="timer" id="t-timer"></span>' : ''}</div>
-        <ol class="test-list">${order.map((qi, k) => { const q = P.questions[qi]; return `<li class="tq" id="tq-${qi}"><div class="tq-h"><span class="tq-n">${k + 1}</span><span class="pill p-lecture">Ch ${q.ch}</span></div><p class="tq-q">${q.q}</p>
+        <ol class="test-list">${order.map((qi, k) => { const q = P.questions[qi]; return `<li class="tq" id="tq-${qi}" data-ch="ch${q.ch}"><div class="tq-h"><span class="tq-n">${k + 1}</span><span class="pill p-lecture">Ch ${q.ch}</span></div><p class="tq-q">${q.q}</p>
           <div class="opts">${q.options.map((o, j) => `<label class="opt"><input type="radio" name="q${qi}" value="${j}"><span class="k">${'ABCD'[j]}</span><span>${o}</span></label>`).join('')}</div><div class="tq-why"></div></li>`; }).join('')}</ol>
         <div class="btn-row"><button class="btn primary" id="t-submit">Submit and see my score</button><button class="btn" id="t-quit">Start over</button></div>`;
       box.querySelectorAll('input[type=radio]').forEach((r) => r.addEventListener('change', () => {

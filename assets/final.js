@@ -56,7 +56,7 @@ window.FinalPrep = (function () {
     const P = window.FINALPREP, byId = Object.fromEntries(P.FORMULAS.map((f) => [f.id, f])), D = done();
     main.innerHTML = `<div class="page fp-page"><header class="ch-head"><p class="eyebrow">Step 1 of 5</p><h1>Summary</h1>
       <p class="lede">Each chapter in three lines, then the questions the test could ask. Each question tells you which formula it needs (tap it to jump to the formula sheet). Tick a chapter when you've read it.</p></header>
-      ${P.SUMMARY.map((x) => `<section class="fp-card${D.has('sum:' + x.ch) ? ' is-done' : ''}" data-card>
+      ${P.SUMMARY.map((x) => `<section class="fp-card${D.has('sum:' + x.ch) ? ' is-done' : ''}" data-card data-ch="${x.ch}">
         <header class="fp-card-head"><h2>${ctx.esc(chName(x.ch))}</h2>${ck('sum:' + x.ch, 'Read')}</header>
         <ul class="fp-idea">${x.idea.map((t) => `<li>${t}</li>`).join('')}</ul>
         <h3 class="fp-sub">What the test could ask → formula to use</h3>
@@ -75,7 +75,7 @@ window.FinalPrep = (function () {
       <p class="lede">Read each row as a sentence: <b>if they ask for</b> this <b>and give you</b> that, <b>use</b> this formula. Tick a row when you know it. <button class="btn" id="fp-print">Print</button></p></header>
       ${chs.map((ch) => `<section class="fp-card"><header class="fp-card-head"><h2>${ctx.esc(chName(ch))}</h2></header>
         <div class="fs-table"><div class="fs-row fs-head"><span></span><span>If they ask for</span><span>and give you</span><span>use</span><span>example</span></div>
-        ${P.FORMULAS.filter((f) => f.ch === ch).map((f) => `<div class="fs-row${D.has('f:' + f.id) ? ' is-done' : ''}" id="f-${f.id}" data-card>${ck('f:' + f.id)}<span class="fs-find">${f.find}</span><span class="fs-given">${f.given}</span><span class="fs-f">${f.f}</span><span class="fs-ex">${f.ex}</span>${whereLine(f)}</div>`).join('')}</div></section>`).join('')}
+        ${P.FORMULAS.filter((f) => f.ch === ch).map((f) => `<div class="fs-row${D.has('f:' + f.id) ? ' is-done' : ''}" id="f-${f.id}" data-card data-ch="${f.ch}">${ck('f:' + f.id)}<span class="fs-find">${f.find}</span><span class="fs-given">${f.given}</span><span class="fs-f">${f.f}</span><span class="fs-ex">${f.ex}</span>${whereLine(f)}</div>`).join('')}</div></section>`).join('')}
       <section class="fp-card"><header class="fp-card-head"><h2>What the letters mean</h2></header>
         <div class="fs-vars">${(window.VARIABLES || []).map((v) => `<div><b>${v.sym}</b><span>${v.name}</span></div>`).join('')}</div>
         <p class="muted">Watch out: L is labour (Ch 6–7) but also the Lerner index (Ch 10). q is one firm; Q is the whole market.</p></section>
@@ -105,7 +105,7 @@ window.FinalPrep = (function () {
       main.querySelector('#fc-count').textContent = `${P.FORMULAS.filter((f) => D.has('mem:' + f.id)).length}/${P.FORMULAS.length} ✓`;
       if (!deck.length) { box.innerHTML = '<p class="muted">Nothing left in this set. Pick another filter.</p>'; return; }
       const f = deck[i];
-      box.innerHTML = `<div class="mc-card${flipped ? ' flipped' : ''}" id="mc"><p class="eyebrow">${ctx.esc(chName(f.ch))} · card ${i + 1} of ${deck.length}${D.has('mem:' + f.id) ? ' · ✓ known' : ''}</p>
+      box.innerHTML = `<div class="mc-card${flipped ? ' flipped' : ''}" id="mc" data-ch="${f.ch}"><p class="eyebrow">${ctx.esc(chName(f.ch))} · card ${i + 1} of ${deck.length}${D.has('mem:' + f.id) ? ' · ✓ known' : ''}</p>
         <div class="mc-front"><p class="mc-q"><span>They ask for</span> ${f.find}</p><p class="mc-q"><span>They give you</span> ${f.given}</p><p class="mc-prompt">Which formula do you use? Say it, then flip.</p></div>
         ${flipped ? `<div class="mc-back"><p class="mc-f">${f.f}</p>${whereLine(f)}<p class="mc-ex">e.g. ${f.ex}</p></div>` : ''}</div>
         <div class="btn-row"><button class="btn${flipped ? '' : ' primary'}" id="mc-flip">${flipped ? 'Hide answer' : 'Flip: show the formula'}</button>${flipped ? '<button class="btn" id="mc-no">Still learning</button><button class="btn primary" id="mc-yes">✓ Got it</button>' : ''}<button class="btn ghost" id="mc-prev">← Prev</button><button class="btn ghost" id="mc-next">Next →</button></div>`;
@@ -125,7 +125,7 @@ window.FinalPrep = (function () {
     const P = window.FINALPREP, D = done();
     main.innerHTML = `<div class="page fp-page"><header class="ch-head"><p class="eyebrow">Step 4 of 5</p><h1>Solve from the choices</h1>
       <p class="lede">It's all multiple choice, so you can always <b>test the four answers</b> instead of solving from scratch. For each question type: the test, then a real question. Pick an answer and you'll see the test run on every choice.</p></header>
-      ${P.SOLVE.map((x, k) => `<section class="fp-card svc${D.has('sv:' + x.id) ? ' is-done' : ''}" data-card data-sv="${k}">
+      ${P.SOLVE.map((x, k) => `<section class="fp-card svc${D.has('sv:' + x.id) ? ' is-done' : ''}" data-card data-sv="${k}" data-ch="${x.ch}">
         <header class="fp-card-head"><div><p class="eyebrow">${ctx.esc(chName(x.ch))}</p><h2>${x.type}</h2></div>${ck('sv:' + x.id)}</header>
         <div class="sv-test"><span class="fp-sub">How to test the choices</span><ol>${x.test.map((t) => `<li>${t}</li>`).join('')}</ol></div>
         <p class="sv-q">${x.q}</p>

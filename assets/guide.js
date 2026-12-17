@@ -47,7 +47,7 @@ window.GuideView = (function () {
         <p class="g-progress">Question types you've ticked: <b id="g-count">${done.size}/${totalTypes}</b></p></section>
 
       ${rebuildHTML()}
-      ${G.order.map((o, k) => { const c = chOf(o.ch); return `<section class="g-ch" id="g-${o.ch}" style="--chc:var(--${o.ch})">
+      ${G.order.map((o, k) => { const c = chOf(o.ch); return `<section class="g-ch" id="g-${o.ch}" style="--chc:var(--${o.ch})" data-ch="${o.ch}">
         <header class="g-ch-head"><span class="g-n">${c?.number}</span><div><p class="eyebrow">Step ${k + 1} of ${G.order.length} · ≈${o.pct}% of the final · about ${o.mins} min</p><h2>${esc(c?.title || '')}</h2><p class="muted">${o.why}</p></div>
           <div class="g-links"><a class="btn ghost" href="#${o.ch}">Full lesson</a><a class="btn ghost" href="#formulas-${o.ch}">Formulas</a></div></header>
         <div class="g-types">${o.types.map((t, j) => { const id = `${o.ch}:${j}`, wi = walkIdx(t.walk); return `<article class="g-type${done.has(id) ? ' got' : ''}" data-id="${id}">
@@ -117,7 +117,7 @@ window.GuideView = (function () {
       const qs = buildFinal(N);
       const answers = {};
       box.innerHTML = `<div class="test-bar"><span id="mf-prog">0/${N} answered</span>${timed ? '<span class="timer" id="mf-timer"></span>' : ''}</div>
-        <ol class="test-list mf-list">${qs.map((q, k) => `<li class="tq mf-q" id="mf-${k}" style="--chc:var(--${q.ch})"><div class="tq-h"><span class="tq-n">${k + 1}</span><span class="vpill">Ch ${chOf(q.ch)?.number}</span><span class="muted small">${esc(q.w.title)}</span></div>
+        <ol class="test-list mf-list">${qs.map((q, k) => `<li class="tq mf-q" id="mf-${k}" style="--chc:var(--${q.ch})" data-ch="${q.ch}"><div class="tq-h"><span class="tq-n">${k + 1}</span><span class="vpill">Ch ${chOf(q.ch)?.number}</span><span class="muted small">${esc(q.w.title)}</span></div>
           <div class="mf-setup">${q.p.setup}</div><p class="tq-q">${q.e.q}</p>
           <div class="opts">${q.opts.map((o, j) => `<label class="opt"><input type="radio" name="mf${k}" value="${j}"><span class="k">${'ABCD'[j]}</span><span>${o.t}</span></label>`).join('')}</div><div class="tq-why"></div></li>`).join('')}</ol>
         <div class="btn-row"><button class="btn primary" id="mf-submit">Submit and see my score</button><button class="btn" id="mf-quit">Start over</button></div>`;

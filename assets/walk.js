@@ -55,7 +55,7 @@ window.WalkView = (function () {
       <div class="btn-row"><button class="btn primary big" id="wk-random">Random problem${sel ? ` from Ch ${chOf(sel)?.number}` : ' (any chapter)'}</button></div></header>
       <div id="wk-player"></div>
       <nav class="chip-row sheet-nav"><a class="chip${!sel ? ' on' : ''}" href="#walk">All chapters</a>${chapters.map((c) => `<a class="chip ch-chip${sel === c.id ? ' on' : ''}" style="--chc:var(--${c.id})" href="#walk-${c.id}"><i class="chdot"></i>Ch ${c.number}</a>`).join('')}</nav>
-      <div class="wk-grid">${list.map(({ w, i }) => { const c = chOf(w.ch); const done = solved[i] || 0; return `<button class="wk-card" style="--chc:var(--${w.ch})" data-open="${i}"><span class="wk-ch">Ch ${c ? c.number : ''}</span><b>${esc(w.title)}</b><span class="wk-blurb">${esc(w.blurb)}</span><span class="wk-done">${done ? `✓ Done ${done}×` : 'Not tried yet'}</span></button>`; }).join('')}</div></div>`;
+      <div class="wk-grid">${list.map(({ w, i }) => { const c = chOf(w.ch); const done = solved[i] || 0; return `<button class="wk-card" data-ch="${w.ch}" style="--chc:var(--${w.ch})" data-open="${i}"><span class="wk-ch">Ch ${c ? c.number : ''}</span><b>${esc(w.title)}</b><span class="wk-blurb">${esc(w.blurb)}</span><span class="wk-done">${done ? `✓ Done ${done}×` : 'Not tried yet'}</span></button>`; }).join('')}</div></div>`;
 
     const player = main.querySelector('#wk-player');
     let current = null;
@@ -86,7 +86,7 @@ window.WalkView = (function () {
       if (mode === 'exam') return openExam(i, p, head, w);
 
       let clean = 0;
-      player.innerHTML = `<section class="wk-player" style="--chc:var(--${w.ch})">${head}
+      player.innerHTML = `<section class="wk-player" style="--chc:var(--${w.ch})" data-ch="${w.ch}">${head}
         <div class="wk-givens"><h3>Step 0 · What the question gives you</h3><p class="muted">Before any math, pull out every number and say what it means. Each keeps its colour for the rest of the problem.</p>
           <dl>${p.givens.map((gv) => `<div><dt>${gv.sym}</dt><dd>${gv.html}</dd><dd class="gm">${gv.meaning}</dd></div>`).join('')}</dl></div>
         <ol class="wk-steps">${p.steps.map((s, k) => `<li class="wk-step${k ? ' locked' : ''}" data-k="${k}"><div class="wk-title"><span class="wk-n">Step ${k + 1}</span><h4>${mode === 'test' ? s.ask : s.title}</h4>${s.pick ? '<span class="wk-tag">choose the formula</span>' : ''}</div><div class="wk-body"></div></li>`).join('')}</ol>
@@ -192,7 +192,7 @@ window.WalkView = (function () {
 
     function openExam(i, p, head, w) {
       const qs = (p.exam || []).map((e) => ({ e, opts: examOpts(e) }));
-      player.innerHTML = `<section class="wk-player" style="--chc:var(--${w.ch})">${head}
+      player.innerHTML = `<section class="wk-player" style="--chc:var(--${w.ch})" data-ch="${w.ch}">${head}
         ${qs.length ? `<ol class="wk-exam">${qs.map(({ e, opts }, qi) => `<li class="wk-eq" data-q="${qi}"><p class="wk-eq-q">${e.q}</p><div class="opts">${opts.map((o, j) => `<label class="opt"><input type="radio" name="eq${qi}" value="${j}"><span class="k">${'ABCD'[j]}</span><span>${o.t}</span></label>`).join('')}</div><div class="wk-eq-why"></div></li>`).join('')}</ol>
         <div class="btn-row"><button class="btn primary" data-a="submit">Submit answers</button></div>` : '<p class="muted">No exam-style questions for this one yet. Use Teach me or Test me.</p>'}
         <div class="wk-end"></div></section>`;
