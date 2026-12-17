@@ -33,6 +33,8 @@ window.FinalPrep = (function () {
   }
   const stepDone = (s) => (s.score ? s.got >= 24 : s.got >= s.of);
 
+  const whereLine = (f) => (f.vars && f.vars.length ? `<p class="where"><span>where</span> ${f.vars.map(([k, v]) => `<b>${k}</b> = ${v}`).join(' · ')}</p>` : '');
+
   /* ---------- Plan (home) ---------- */
   function renderPlan(main) {
     const steps = stepStats();
@@ -73,7 +75,7 @@ window.FinalPrep = (function () {
       <p class="lede">Read each row as a sentence: <b>if they ask for</b> this <b>and give you</b> that, <b>use</b> this formula. Tick a row when you know it. <button class="btn" id="fp-print">Print</button></p></header>
       ${chs.map((ch) => `<section class="fp-card"><header class="fp-card-head"><h2>${ctx.esc(chName(ch))}</h2></header>
         <div class="fs-table"><div class="fs-row fs-head"><span></span><span>If they ask for</span><span>and give you</span><span>use</span><span>example</span></div>
-        ${P.FORMULAS.filter((f) => f.ch === ch).map((f) => `<div class="fs-row${D.has('f:' + f.id) ? ' is-done' : ''}" id="f-${f.id}" data-card>${ck('f:' + f.id)}<span class="fs-find">${f.find}</span><span class="fs-given">${f.given}</span><span class="fs-f">${f.f}</span><span class="fs-ex">${f.ex}</span></div>`).join('')}</div></section>`).join('')}
+        ${P.FORMULAS.filter((f) => f.ch === ch).map((f) => `<div class="fs-row${D.has('f:' + f.id) ? ' is-done' : ''}" id="f-${f.id}" data-card>${ck('f:' + f.id)}<span class="fs-find">${f.find}</span><span class="fs-given">${f.given}</span><span class="fs-f">${f.f}</span><span class="fs-ex">${f.ex}</span>${whereLine(f)}</div>`).join('')}</div></section>`).join('')}
       <section class="fp-card"><header class="fp-card-head"><h2>What the letters mean</h2></header>
         <div class="fs-vars">${(window.VARIABLES || []).map((v) => `<div><b>${v.sym}</b><span>${v.name}</span></div>`).join('')}</div>
         <p class="muted">Watch out: L is labour (Ch 6–7) but also the Lerner index (Ch 10). q is one firm; Q is the whole market.</p></section>
@@ -105,7 +107,7 @@ window.FinalPrep = (function () {
       const f = deck[i];
       box.innerHTML = `<div class="mc-card${flipped ? ' flipped' : ''}" id="mc"><p class="eyebrow">${ctx.esc(chName(f.ch))} · card ${i + 1} of ${deck.length}${D.has('mem:' + f.id) ? ' · ✓ known' : ''}</p>
         <div class="mc-front"><p class="mc-q"><span>They ask for</span> ${f.find}</p><p class="mc-q"><span>They give you</span> ${f.given}</p><p class="mc-prompt">Which formula do you use? Say it, then flip.</p></div>
-        ${flipped ? `<div class="mc-back"><p class="mc-f">${f.f}</p><p class="mc-ex">e.g. ${f.ex}</p></div>` : ''}</div>
+        ${flipped ? `<div class="mc-back"><p class="mc-f">${f.f}</p>${whereLine(f)}<p class="mc-ex">e.g. ${f.ex}</p></div>` : ''}</div>
         <div class="btn-row"><button class="btn${flipped ? '' : ' primary'}" id="mc-flip">${flipped ? 'Hide answer' : 'Flip: show the formula'}</button>${flipped ? '<button class="btn" id="mc-no">Still learning</button><button class="btn primary" id="mc-yes">✓ Got it</button>' : ''}<button class="btn ghost" id="mc-prev">← Prev</button><button class="btn ghost" id="mc-next">Next →</button></div>`;
       box.querySelector('#mc-flip').onclick = () => { flipped = !flipped; draw(); };
       box.querySelector('#mc-prev').onclick = () => { i = (i - 1 + deck.length) % deck.length; flipped = false; draw(); };

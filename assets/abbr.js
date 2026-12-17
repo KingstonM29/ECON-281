@@ -13,19 +13,19 @@
     LRATC: 'long-run average total cost', SRATC: 'short-run average total cost', LRMC: 'long-run marginal cost',
     MC: 'marginal cost', MR: 'marginal revenue',
     IRTS: 'increasing returns to scale', CRTS: 'constant returns to scale', DRTS: 'decreasing returns to scale',
-    SR: 'short run', LR: 'long run',
+    SR: 'short run', LR: 'long run', 'π': 'profit',
   };
   const KEYS = Object.keys(FULL).sort((a, b) => b.length - a.length);
-  const RE = new RegExp('\\b(' + KEYS.join('|') + ')([₀-₉ₐ-ₜ]*)', 'g');
+  const RE = new RegExp('(?<![A-Za-z])(' + KEYS.join('|') + ')([₀-₉ₐ-ₜ]*)(?![A-Za-z])', 'g');
   const BLOCK = '.fp-card, .fs-row, .fp-step, .mc-card, .svc, .lesson, .problem, .fx, .g-type, .g-ch-head, .wk-step, .wk-setup, .wk-givens, .wk-eq, .rev-card, .st-row, .vrow, .qcard, .tq, .mf-q, .explain, .sheet-card, .callout, .takeaways, .start-here, .fc, .missed .item, .lab, .rb-ideas li, .bf-list article, .rb-derive details, .fp-hooks div, .fp-method li, .sh-box, .path-item, .map-ch, .tool, .fp-asks li, .ch-head, .lede';
-  const SKIP = 'svg, script, style, input, textarea, select, .plot, .vsym, .fs-vars b, .nk, .ck-box, .wk-input, .readout dt';
+  const SKIP = 'svg, script, style, input, textarea, select, .plot, .vsym, .fs-vars b, .nk, .ck-box, .wk-input, .readout dt, .where';
   const seen = new WeakMap();
   const mine = new WeakSet();
 
   function process(root) {
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode(n) {
-        if (mine.has(n) || !n.data || !/[A-Z]{2}/.test(n.data)) return NodeFilter.FILTER_REJECT;
+        if (mine.has(n) || !n.data || !/[A-Z]{2}|π/.test(n.data)) return NodeFilter.FILTER_REJECT;
         const el = n.parentElement;
         if (!el || el.closest(SKIP)) return NodeFilter.FILTER_REJECT;
         return NodeFilter.FILTER_ACCEPT;

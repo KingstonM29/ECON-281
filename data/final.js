@@ -59,6 +59,46 @@
     { id: 'bertrand', ch: 'ch12', find: 'Bertrand prices', given: 'Price competition', f: 'Identical goods: P = MC. Differentiated: invert own demand → P' + s('1') + ' = ½(a + MC) → solve both reaction curves.', ex: 'Q' + s('1') + ' = 12 − 2P' + s('1') + ' + P' + s('2') + ', MC 0 → P' + s('1') + ' = 3 + ¼P' + s('2') + ' → $4' },
   ];
 
+
+  /* What each letter means, for the "where:" line under every formula. [symbol, meaning] */
+  const V = {
+    PX: ['P' + s('X'), 'price of good X'], PY: ['P' + s('Y'), 'price of good Y'], I: ['I', 'income (the whole budget)'],
+    X: ['X, Y', 'the two goods (amounts bought)'], xy: ['x, y', 'amounts of X and Y in a bundle'],
+    MUX: ['MU' + s('X') + ', MU' + s('Y'), 'extra happiness from one more X / one more Y'],
+    abU: ['a, b', 'the powers on x and y in U = x<sup>a</sup>y<sup>b</sup>'], abP: ['a, b', 'the powers on L and K in q = AL<sup>a</sup>K<sup>b</sup>'],
+    abD: ['a', 'price where nobody buys (top of the demand line)'], bD: ['b', 'slope: how much P drops per extra unit sold'],
+    k3: ['k', 'units of Y used with each X'], k10: ['k', 'the number in front of P in Q = A − kP'], A10: ['A', 'the quantity bought at a price of $0'],
+    MRS: ['MRS', 'how much Y you\'d give up for one more X'],
+    xA: ['x' + s('A'), 'X at the old best bundle (old price)'], xB: ['x' + s('B'), 'X at the new best bundle (new price)'], xD: ['x' + s('D'), 'X at D: old happiness, new prices'], UA: ['U' + s('A'), 'utility (happiness) at A'],
+    SEIE: ['SE, IE', 'substitution effect, income effect'],
+    Q: ['Q', 'quantity (whole market)'], q: ['q', 'output of one firm'], P: ['P', 'price'], dQ: ['ΔQ, ΔP', 'change in quantity, change in price'],
+    Qi: ['Q' + s('1') + '(P), Q' + s('2') + '(P)', 'each buyer\'s quantity at price P'], choke: ['choke price', 'the price where Q = 0'], E: ['E', 'price elasticity of demand (negative)'],
+    L: ['L', 'labour (workers)'], K: ['K', 'capital (machines)'], dq: ['Δq, ΔL', 'change in output, change in workers'],
+    MPL: ['MPL, MPK', 'extra output from one more worker / one more machine'], APL: ['APL', 'output per worker (q ÷ L)'],
+    W: ['W', 'wage (price of one unit of labour)'], R: ['R', 'rental rate (price of one unit of capital)'], C: ['C', 'total spending on inputs'],
+    TC: ['TC, FC, VC', 'total, fixed and variable cost'], avg: ['AFC, AVC, ATC', 'fixed, variable and total cost per unit'], MC: ['MC', 'marginal cost: cost of one more unit'],
+    pi: ['π', 'profit'], ATC: ['ATC', 'average total cost (cost per unit)'], AVC: ['AVC', 'average variable cost'], FC: ['FC', 'fixed cost (paid even at q = 0)'],
+    qs: ['q*', 'each firm\'s output at minimum ATC'], n: ['n', 'number of firms'],
+    c: ['c', 'marginal cost when it\'s the same for every unit'], m: ['m', 'how fast MC rises (MC = m × Q)'],
+    Qc: ['Q' + s('c'), 'competitive quantity (where demand meets MC)'], Qm: ['Q' + s('m') + ', P' + s('m'), 'monopoly quantity and price'],
+    Pi: ['P' + s('i') + ', a' + s('i'), 'price and demand intercept in market i'], MC12: ['MC' + s('1') + ', MC' + s('2'), 'marginal cost of plant/firm 1 and 2'],
+    q12: ['q' + s('1') + ', q' + s('2'), 'output of firm (or plant) 1 and 2'], Pmax: ['P' + s('max'), 'the regulated price cap'], LRATC: ['LRATC', 'long-run average total cost'],
+    P12: ['P' + s('1') + ', P' + s('2'), 'each firm\'s own price'], MR: ['MR', 'marginal revenue: revenue from one more unit'],
+  };
+  const VARS = {
+    budget: ['PX', 'PY', 'X', 'I'], mrs: ['MRS', 'MUX', 'abU', 'xy'], cd: ['xy', 'abU', 'I', 'PX', 'PY'], tangency: ['MRS', 'MUX', 'PX', 'PY'],
+    compl: ['I', 'PX', 'PY', 'k3'], subs: ['MRS', 'PX', 'PY'], seie: ['I', 'PX', 'PY', 'xA', 'xB', 'xD', 'UA', 'SEIE'], goods: ['Q', 'I'],
+    mktd: ['Qi', 'P'], cs: ['Q', 'P', 'choke'], elast: ['E', 'dQ', 'P', 'Q'],
+    mpl: ['q', 'L', 'dq', 'MPL', 'APL'], mrts: ['MPL', 'abP', 'K', 'L'], rts: ['abP'],
+    econpi: [], rent: [], costs: ['q', 'TC', 'avg', 'MC'], wmpl: ['W', 'MPL', 'APL', 'MC'], isocost: ['W', 'R', 'L', 'K', 'C'], costmin: ['MPL', 'W', 'R'],
+    pmc: ['P', 'MC', 'q'], profit: ['pi', 'P', 'q', 'ATC'], shut: ['P', 'AVC', 'ATC', 'q', 'FC'], lr: ['P', 'ATC', 'qs', 'Q', 'n'],
+    inverse: ['A10', 'k10', 'abD', 'bD', 'P', 'Q'], mr: ['MR', 'abD', 'bD', 'Q'], monoq: ['MR', 'MC', 'abD', 'bD', 'c', 'Q', 'P'], monorising: ['abD', 'bD', 'm', 'Q', 'P'],
+    lerner: ['P', 'MC', 'E'], dwl: ['Qc', 'Qm', 'MC'], discrim: ['Pi', 'MC'], plants: ['MC12', 'q12', 'Q'], regulate: ['Pmax', 'LRATC'],
+    cartel: ['abD', 'bD', 'c', 'Q', 'P'], react: ['q12', 'abD', 'bD', 'MC12'], cournot: ['q', 'abD', 'bD', 'c', 'P', 'pi'], cournot2: ['q12', 'MC12', 'abD', 'bD'],
+    nfirms: ['n', 'abD', 'bD', 'c', 'q', 'P'], stack: ['q12', 'MC12', 'abD', 'bD'], bertrand: ['P12', 'MC'],
+  };
+  FORMULAS.forEach((f) => { f.vars = (VARS[f.id] || []).map((k) => V[k]).filter(Boolean); });
+
   /* ---------------- 1. SUMMARY ---------------- */
   const SUMMARY = [
     { ch: 'ch3', idea: ['You have a budget (the budget line) and likes (indifference curves).', 'The best choice is on the budget line where MRS = P' + s('X') + '/P' + s('Y') + '.', 'Special cases: perfect complements (buy in sets), perfect substitutes (buy only one).'],

@@ -1190,3 +1190,11 @@ label.opt.right:has(input:checked) { border-color: var(--opt); background: var(-
   body, .fp-card, .fs-row { background: #fff !important; color: #000 !important; }
   .fs-f, .fs-find { color: #000 !important; }
 }
+
+/* "where:" variable legend under formulas */
+.where { font-size: 14px; line-height: 1.6; color: var(--ink-2); }
+.where span { font: 700 11px var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); margin-right: 4px; }
+.where b { font-family: var(--font-mono); color: #fff; }
+.fs-row .where { grid-column: 2 / -1; margin: -2px 0 2px; padding: 8px 10px; border-radius: 8px; background: #000; border: 1px dashed var(--line); }
+.mc-back .where { padding: 8px 0; }
+@media (max-width: 860px) { .fs-row .where { grid-column: 2; } }
