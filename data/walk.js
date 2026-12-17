@@ -36,6 +36,7 @@
         const x = a * Py * s, y = b * Px * s, I = Px * x + Py * y, sh = a / (a + b), spX = sh * I, mrs = (a / b) * (y / x);
         const { g, list } = kit([['a', 'a', a, '', 'the power on x: how much she values X'], ['b', 'b', b, '', 'the power on y: how much she values Y'], ['I', 'I', I, '$', 'income: her whole budget'], ['Px', 'P<sub>X</sub>', Px, '$', 'price of one unit of X'], ['Py', 'P<sub>Y</sub>', Py, '$', 'price of one unit of Y']]);
         return {
+          v: { a, b, Px, Py, x, y, I, sh, spX },
           setup: `<p>Utility is <b>U = x<sup>${g.a}</sup>y<sup>${g.b}</sup></b>. Income is ${g.I}, the price of X is ${g.Px} and the price of Y is ${g.Py}. How much X and Y should she buy?</p>`,
           givens: list,
           steps: [
@@ -59,6 +60,7 @@
         const x0 = ri(1, Math.floor(I / Px) - 1), y0 = ri(1, Math.floor(I / Py)), cost = Px * x0 + Py * y0, I2 = I + Px * Py * ri(1, 3);
         const { g, list } = kit([['I', 'I', I, '$', 'income'], ['Px', 'P<sub>X</sub>', Px, '$', 'price of X'], ['Py', 'P<sub>Y</sub>', Py, '$', 'price of Y'], ['x0', 'x', x0, '', 'units of X in the bundle we test'], ['y0', 'y', y0, '', 'units of Y in the bundle we test'], ['I2', 'new I', I2, '$', 'income after the raise']]);
         return {
+          v: { Px, Py, I, x0, y0, cost, I2 },
           setup: `<p>Income is ${g.I}, P<sub>X</sub> = ${g.Px} and P<sub>Y</sub> = ${g.Py}. Draw the budget line, test whether the bundle (${g.x0}, ${g.y0}) is affordable, then see what happens when income rises to ${g.I2}.</p>`,
           givens: list,
           steps: [
@@ -76,6 +78,7 @@
         const k = ri(1, 3), Px = ri(2, 8), Py = pick([0.5, 1, 2]), set = Px + k * Py, sets = ri(3, 12), I = set * sets;
         const { g, list } = kit([['k', 'k', k, '', 'sugars that go with each coffee'], ['Px', 'P<sub>X</sub>', Px, '$', 'price of a coffee'], ['Py', 'P<sub>Y</sub>', Py, '$', 'price of a sugar'], ['I', 'I', I, '$', 'budget']]);
         return {
+          v: { k, Px, Py, set, sets, I },
           setup: `<p>Every coffee (X) is always taken with ${g.k} sugar${k > 1 ? 's' : ''} (Y). A coffee costs ${g.Px}, a sugar costs ${g.Py}, and the budget is ${g.I}. How many of each does she buy?</p>`,
           givens: list,
           steps: [
@@ -95,6 +98,7 @@
         const xA = I / (2 * P1), yA = I / 2, U = xA * yA, xD = Math.sqrt(P1 * P2) * t, xB = I / (2 * P2);
         const { g, list } = kit([['I', 'I', I, '$', 'income'], ['Py', 'P<sub>Y</sub>', 1, '$', 'price of Y (doesn\'t change)'], ['P1', 'old P<sub>X</sub>', P1, '$', 'price of X before'], ['P2', 'new P<sub>X</sub>', P2, '$', 'price of X after the cut']]);
         return {
+          v: { P1, P2, I, xA, yA, U, xD, xB },
           setup: `<p>Utility is <b>U = xy</b>. Income is ${g.I} and P<sub>Y</sub> = ${g.Py}. The price of X falls from ${g.P1} to ${g.P2}. How much of the change in X is the substitution effect, and how much is the income effect?</p>`,
           givens: list,
           steps: [
@@ -115,6 +119,7 @@
         const q1 = A1 - k1 * P, q2 = A2 - k2 * P;
         const { g, list } = kit([['A1', 'Ann\'s intercept', A1, '', 'what Ann buys if the price were 0'], ['k1', 'Ann\'s slope', k1, '', 'units Ann drops per $1 price rise'], ['A2', 'Bob\'s intercept', A2, '', 'what Bob buys at a price of 0'], ['k2', 'Bob\'s slope', k2, '', 'units Bob drops per $1'], ['P', 'P', P, '$', 'the market price']]);
         return {
+          v: { A1, k1, A2, k2, c1, c2, P, q1, q2 },
           setup: `<p>Ann's demand: <b>Q = ${g.A1} − ${g.k1}P</b>. Bob's demand: <b>Q = ${g.A2} − ${g.k2}P</b>. The price is ${g.P}. What is the market quantity demanded, and where does the market demand curve kink?</p>`,
           givens: list,
           steps: [
@@ -133,6 +138,7 @@
         const Q1 = Q0 + dQ, cs0 = 0.5 * Q0 * (a - P0), cs1 = 0.5 * Q1 * (a - P1);
         const { g, list } = kit([['a', 'a', a, '$', 'choke price: the most anyone would pay (where Q = 0)'], ['b', 'b', b, '', 'slope: how much the price falls per extra unit'], ['P0', 'old P', P0, '$', 'price before'], ['P1', 'new P', P1, '$', 'price after the cut']]);
         return {
+          v: { a, b, P0, P1, Q0, Q1, cs0, cs1 },
           setup: `<p>Market demand is <b>P = ${g.a} − ${g.b}Q</b>. The price is ${g.P0}, then falls to ${g.P1}. How much does consumer surplus rise?</p>`,
           givens: list,
           steps: [
@@ -152,6 +158,7 @@
         const m = ri(12, 24), L0 = ri(2, Math.floor(m / 2) - 2), q = (L) => m * L - L * L, q0 = q(L0), q1 = q(L0 + 1), mpl = q1 - q0, apl = q1 / (L0 + 1);
         const { g, list } = kit([['m', 'number in front of L', m, '', 'from q = mL − L²'], ['L0', 'L', L0, '', 'workers now']]);
         return {
+          v: { m, L0, q0, q1, mpl, apl },
           setup: `<p>Capital is fixed and output is <b>q = ${g.m}L − L²</b>. The firm has ${g.L0} workers and is thinking about hiring one more.</p>`,
           givens: list,
           steps: [
@@ -169,6 +176,7 @@
         const A = pick([1, 2, 4, 10]), L = ri(2, 12), K = ri(2, 16), mrts = (a / b) * (K / L), sum = a + b, mult = Math.pow(2, sum);
         const { g, list } = kit([['A', 'A', A, '', 'technology level (doesn\'t affect MRTS)'], ['a', 'a', a, '', 'power on L'], ['b', 'b', b, '', 'power on K'], ['L', 'L', L, '', 'workers'], ['K', 'K', K, '', 'capital']]);
         return {
+          v: { a, b, A, L, K, mrts, sum },
           setup: `<p>Production is <b>q = ${g.A}L<sup>${g.a}</sup>K<sup>${g.b}</sup></b>. The firm uses L = ${g.L} and K = ${g.K}. Find the MRTS and the returns to scale.</p>`,
           givens: list,
           steps: [
@@ -186,6 +194,7 @@
         const FC = ri(2, 10) * 10, q = ri(3, 9), avc = ri(5, 30), VC = avc * q, mc = avc + ri(2, 20), VC2 = VC + mc, TC = FC + VC;
         const { g, list } = kit([['FC', 'FC', FC, '$', 'fixed cost: paid no matter how much you make'], ['q', 'q', q, '', 'units made'], ['VC', 'VC', VC, '$', 'variable cost at q'], ['VC2', 'VC at q + 1', VC2, '$', 'variable cost for one more unit']]);
         return {
+          v: { FC, q, avc, VC, mc, VC2, TC },
           setup: `<p>Fixed cost is ${g.FC}. Making ${g.q} units costs ${g.VC} in variable cost; making ${q + 1} units costs ${g.VC2}. Fill in the cost table.</p>`,
           givens: list,
           steps: [
@@ -203,6 +212,7 @@
         const W = pick([12, 15, 18, 20, 24, 30, 36]), mpl = pick([2, 3, 4, 5, 6]), apl = mpl + pick([1, 2, 3, 4]);
         const { g, list } = kit([['W', 'W', W, '$', 'wage per hour'], ['MPL', 'MPL', mpl, '', 'extra units the next worker-hour makes'], ['APL', 'APL', apl, '', 'average units per worker-hour']]);
         return {
+          v: { W, mpl, apl },
           setup: `<p>Workers earn ${g.W} an hour. The next worker-hour adds MPL = ${g.MPL} units; on average each worker-hour makes APL = ${g.APL} units. Find MC and AVC.</p>`,
           givens: list,
           steps: [
@@ -218,6 +228,7 @@
         const r = pick([1, 2, 3, 4]), L = ri(2, 10), K = r * L, q = L * K, Rr = ri(1, 6), W = r * Rr, C = W * L + Rr * K;
         const { g, list } = kit([['W', 'W', W, '$', 'wage (price of labour)'], ['R', 'R', Rr, '$', 'rental rate (price of capital)'], ['q', 'q', q, '', 'output the firm must make']]);
         return {
+          v: { r, L, K, q, Rr, W, C },
           setup: `<p>Production is <b>q = LK</b>, so MPL = K, MPK = L and MRTS = K/L. The wage is ${g.W}, the rental rate of capital is ${g.R}, and the firm must make q = ${g.q}. Find the cheapest L and K.</p>`,
           givens: list,
           steps: [
@@ -235,6 +246,7 @@
         const acc = rev - exp, imp = sal + sav * rate / 100, eco = acc - imp;
         const { g, list } = kit([['rev', 'revenue', rev, '$', 'money coming in'], ['exp', 'explicit costs', exp, '$', 'bills actually paid'], ['sal', 'forgone salary', sal, '$', 'what the owner could earn elsewhere'], ['sav', 'savings', sav, '$', 'owner\'s money tied up in the business'], ['rate', 'interest rate', rate, '%', 'what the savings could earn elsewhere']]);
         return {
+          v: { rev, exp, sal, sav, rate, acc, imp, eco },
           setup: `<p>Sam's shop takes in ${g.rev} a year and pays ${g.exp} in explicit costs. Sam gave up a ${g.sal} salary to run it and put in ${g.sav} of savings that could earn ${g.rate}. Find accounting and economic profit.</p>`,
           givens: list,
           steps: [
@@ -252,6 +264,7 @@
         const b = pick([0.5, 1, 2]), q = ri(3, 15), P = 2 * b * q, FC = ri(1, 12) * 10, TR = P * q, VC = b * q * q, TC = FC + VC, pi = TR - TC;
         const { g, list } = kit([['FC', 'FC', FC, '$', 'fixed cost (the number alone in TC)'], ['b', 'b', b, '', 'number in front of q² in TC'], ['MCk', 'MC slope', 2 * b, '', 'MC = (this) × q'], ['P', 'P', P, '$', 'market price (= MR for a price taker)']]);
         return {
+          v: { b, q, P, FC, TR, VC, TC, pi },
           setup: `<p>A price-taking firm has <b>TC = ${g.FC} + ${g.b}q²</b>, so <b>MC = ${g.MCk}q</b>. The market price is ${g.P}. How much does it make, and what is its profit?</p>`,
           givens: list,
           steps: [
@@ -270,6 +283,7 @@
         const pi = (P - atc) * q, FC = (atc - avc) * q;
         const { g, list } = kit([['P', 'P', P, '$', 'market price'], ['q', 'q', q, '', 'output where P = MC'], ['ATC', 'ATC', atc, '$', 'average total cost at q'], ['AVC', 'AVC', avc, '$', 'average variable cost at q']]);
         return {
+          v: { q, avc, atc, P, pi, FC },
           setup: `<p>The price is ${g.P}. At the output where P = MC, q = ${g.q}, ATC = ${g.ATC} and AVC = ${g.AVC}. Should the firm produce or shut down?</p>`,
           givens: list,
           steps: [
@@ -285,6 +299,7 @@
         const b = pick([1, 2, 0.5]), qs = ri(2, 10) * (b === 0.5 ? 2 : 1), F = b * qs * qs, Ps = 2 * b * qs, nF = ri(20, 200), Q = nF * qs, k = ri(2, 20), A = Q + k * Ps;
         const { g, list } = kit([['F', 'F', F, '$', 'fixed cost in each firm\'s TC'], ['b', 'b', b, '', 'number in front of q²'], ['A', 'demand intercept', A, '', 'market Q at a price of 0'], ['k', 'demand slope', k, '', 'units lost per $1']]);
         return {
+          v: { b, qs, F, Ps, nF, Q, k, A },
           setup: `<p>Every firm has <b>TC = ${g.F} + ${g.b}q²</b>, so ATC = F/q + bq. Market demand is <b>Q = ${g.A} − ${g.k}P</b>. Find the long-run equilibrium.</p>`,
           givens: list,
           steps: [
@@ -304,6 +319,7 @@
         const b = 1 / k, bs = k === 1 ? '1' : `1/${k}`, bsP = k === 1 ? '1' : `(1/${k})`, b2s = k === 1 ? '2' : `2/${k}`, Q = (a - c) / (2 * b), P = (a + c) / 2, pi = (P - c) * Q - FC, L = (P - c) / P, E = -k * P / Q, Qc = (a - c) / b, dwl = 0.5 * (Qc - Q) * (P - c);
         const { g, list } = kit([['A', 'A', A, '', 'quantity demanded at a price of 0'], ['k', 'k', k, '', 'number in front of P in demand'], ['c', 'MC', c, '$', 'marginal cost (constant)'], ['FC', 'FC', FC, '$', 'fixed cost']]);
         return {
+          v: { k, c, a, A, FC, b, Q, P, pi, L, E, Qc, dwl },
           setup: `<p>A monopolist faces demand <b>Q = ${g.A} − ${g.k}P</b>. Marginal cost is constant at ${g.c} and fixed cost is ${g.FC}. Find the monopoly output, price, profit, Lerner index, elasticity and deadweight loss.</p>`,
           givens: list,
           steps: [
@@ -325,6 +341,7 @@
         const b = pick([1, 2]), m = pick([1, 2, 3]), Q = ri(3, 15), a = (2 * b + m) * Q, P = a - b * Q, FC = ri(0, 10) * 10, TC = (m / 2) * Q * Q + FC, pi = P * Q - TC;
         const { g, list } = kit([['a', 'a', a, '', 'demand intercept'], ['b', 'b', b, '', 'demand slope'], ['m', 'MC slope', m, '', 'MC = (this) × Q'], ['FC', 'FC', FC, '$', 'fixed cost']]);
         return {
+          v: { b, m, Q, a, P, FC, TC, pi },
           setup: `<p>Demand: <b>P = ${g.a} − ${g.b}Q</b>. Costs: <b>TC = ${n(m / 2)}Q² + ${g.FC}</b>, so <b>MC = ${g.m}Q</b>. Find Q, P and profit.</p>`,
           givens: list,
           steps: [
@@ -343,6 +360,7 @@
         const P1 = (a1 + c) / 2, Q1 = a1 - P1, P2 = (a2 + c) / 2, Q2 = a2 - P2;
         const { g, list } = kit([['a1', 'a<sub>1</sub>', a1, '', 'market 1 demand intercept'], ['a2', 'a<sub>2</sub>', a2, '', 'market 2 demand intercept'], ['c', 'MC', c, '$', 'marginal cost (same in both)']]);
         return {
+          v: { c, a1, a2, P1, Q1, P2, Q2 },
           setup: `<p>A publisher (MC = ${g.c}, no FC) sells in two markets and can stop resale. Market 1: <b>P = ${g.a1} − Q</b>. Market 2: <b>P = ${g.a2} − Q</b>. Find each market's price and compare elasticities.</p>`,
           givens: list,
           steps: [
@@ -361,6 +379,7 @@
         const E = pick([-1.25, -1.5, -2, -2.5, -3, -4, -5]), MC = ri(2, 40) * 3, L = -1 / E, ratio = 1 / (1 + 1 / E);
         const { g, list } = kit([['E', 'E', E, '', 'price elasticity of demand at the optimum'], ['MC', 'MC', MC, '$', 'marginal cost']]);
         return {
+          v: { E, MC, L, ratio },
           setup: `<p>At its profit-maximizing output a firm faces elasticity E = ${g.E}. Its marginal cost is ${g.MC}. What price does it charge?</p>`,
           givens: list,
           steps: [
@@ -379,6 +398,7 @@
         const Q = (a - c) / (2 * b), P = (a + c) / 2, each = Q / 2, piE = (P - c) * each, Rr = (a - c) / (2 * b), cheat = Rr - each / 2, P2 = a - b * (cheat + each), piC = (P2 - c) * cheat;
         const { g, list } = kit([['a', 'a', a, '', 'demand intercept'], ['b', 'b', b, '', 'demand slope'], ['c', 'MC', c, '$', 'each firm\'s marginal cost']]);
         return {
+          v: { b, c, a, Q, P, each, piE, Rr, cheat, P2, piC },
           setup: `<p>Two identical firms face <b>P = ${g.a} − ${g.b}Q</b> with MC = ${g.c} each and no FC. They form a cartel and split output equally. Then firm 1 thinks about cheating.</p>`,
           givens: list,
           steps: [
@@ -398,6 +418,7 @@
         const b = pick([1, 2, 3]), c = ri(2, 30), a = c + 6 * b * ri(3, 20), Rr = (a - c) / (2 * b), q = (a - c) / (3 * b), Q = 2 * q, P = a - b * Q, pi = (P - c) * q;
         const { g, list } = kit([['a', 'a', a, '', 'demand intercept'], ['b', 'b', b, '', 'demand slope'], ['c', 'MC', c, '$', 'each firm\'s marginal cost']]);
         return {
+          v: { b, c, a, Rr, q, Q, P, pi },
           setup: `<p>Two firms compete on quantity (Cournot). <b>P = ${g.a} − ${g.b}Q</b> where Q = q<sub>1</sub> + q<sub>2</sub>. MC = ${g.c} for both, no FC.</p>`,
           givens: list,
           steps: [
@@ -417,6 +438,7 @@
         const R1 = (a - c1) / 2, R2 = (a - c2) / 2, q1 = (a - 2 * c1 + c2) / 3, q2 = (a - 2 * c2 + c1) / 3, P = a - q1 - q2;
         const { g, list } = kit([['a', 'a', a, '', 'demand intercept'], ['c1', 'MC₁', c1, '$', 'firm 1\'s marginal cost'], ['c2', 'MC₂', c2, '$', 'firm 2\'s marginal cost']]);
         return {
+          v: { c1, c2, a, R1, R2, q1, q2, P },
           setup: `<p>Cournot duopoly: <b>P = ${g.a} − Q</b>. Firm 1 has MC₁ = ${g.c1}; firm 2 has MC₂ = ${g.c2}. Find each firm\'s output, the price and profits.</p>`,
           givens: list,
           steps: [
@@ -437,6 +459,7 @@
         const f = (a - c2) / 2, la = a - f, q1 = (a - 2 * c1 + c2) / 2, q2 = f - q1 / 2, P = a - q1 - q2;
         const { g, list } = kit([['a', 'a', a, '', 'demand intercept'], ['c1', 'MC₁', c1, '$', 'leader\'s marginal cost'], ['c2', 'MC₂', c2, '$', 'follower\'s marginal cost']]);
         return {
+          v: { c1, c2, a, f, la, q1, q2, P },
           setup: `<p><b>P = ${g.a} − Q</b>. Firm 1 (leader) has MC₁ = ${g.c1} and chooses its output first; firm 2 (follower) has MC₂ = ${g.c2} and responds.</p>`,
           givens: list,
           steps: [
@@ -460,6 +483,7 @@
         const alpha = (A / k + c) / 2, beta = m / (2 * k), Q = A - k * P + m * P, pi = (P - c) * Q;
         const { g, list } = kit([['A', 'A', A, '', 'number part of firm 1\'s demand'], ['k', 'k', k, '', 'in front of its OWN price'], ['m', 'm', m, '', 'in front of the RIVAL\'s price'], ['c', 'MC', c, '$', 'marginal cost (both firms)']]);
         return {
+          v: { k, m, A, c, P, alpha, beta, Q, pi },
           setup: `<p>Two firms sell differentiated products and set prices. Firm 1: <b>Q<sub>1</sub> = ${g.A} − ${g.k}P<sub>1</sub> + ${g.m}P<sub>2</sub></b>. Firm 2 is the mirror image. MC = ${g.c} for both, no FC. Find the equilibrium prices.</p>`,
           givens: list,
           steps: [
