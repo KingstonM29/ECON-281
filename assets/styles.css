@@ -1049,3 +1049,13 @@ label.opt.right:has(input:checked) { border-color: var(--opt); background: var(-
 .rb-hooks dt { font-weight: 700; color: var(--ink); }
 .rb-hooks dd { margin: 0; color: var(--ink-2); font-size: 15px; }
 .rb-list { margin: 6px 0 0; padding-left: 1.2em; display: grid; gap: 6px; color: var(--ink-2); font-size: 15px; }
+.g-brute { border-color: color-mix(in srgb, var(--opt) 45%, transparent); }
+.g-brute .eyebrow { color: var(--opt); }
+.bf-must { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 8px; }
+.bf-must div { display: grid; gap: 2px; padding: 10px 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); font-size: 14.5px; }
+.bf-must b { color: var(--opt); font-family: var(--font-mono); font-size: 14px; }
+.bf-must span { color: var(--ink-2); }
+.bf-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 10px; }
+.bf-list article { display: grid; gap: 6px; align-content: start; padding: 14px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); }
+.bf-list h3 { font-size: 17px; }
+.bf-list .rb-ex b { color: var(--opt); }

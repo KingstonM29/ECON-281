@@ -15,7 +15,12 @@ window.GuideView = (function () {
       <div class="rb-derive">${R.derive.map((x) => `<details><summary>${x.t}</summary><ol>${x.how.map((h) => `<li>${h}</li>`).join('')}</ol></details>`).join('')}</div>
       <div class="rb-cols"><div><h3 class="rb-h">Memory hooks</h3><dl class="rb-hooks">${R.hooks.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div>
         <div><h3 class="rb-h">Sanity-check your answer</h3><ul class="rb-list">${R.checks.map((c) => `<li>${c}</li>`).join('')}</ul>
-        <h3 class="rb-h">Stuck on a multiple-choice question?</h3><ul class="rb-list">${R.mc.map((c) => `<li>${c}</li>`).join('')}</ul></div></div></section>`;
+        <h3 class="rb-h">Stuck on a multiple-choice question?</h3><ul class="rb-list">${R.mc.map((c) => `<li>${c}</li>`).join('')}</ul></div></div></section>
+    ${R.brute ? `<section class="g-rebuild g-brute" id="g-brute"><p class="eyebrow">Know zero formulas?</p><h2>Brute-force it: try the answers</h2>
+      <p class="muted">On a multiple-choice exam you can solve almost any math question with no formulas at all: try each answer choice and see which one works. It's slower (about 2–3 minutes a question), but it gets the right answer. You only need to know what these words <b>mean</b>:</p>
+      <div class="bf-must">${R.mustKnow.map(([k, v]) => `<div><b>${k}</b><span>${v}</span></div>`).join('')}</div>
+      <div class="bf-list">${R.brute.map((x) => `<article><h3>${x.t}</h3><p><b>How:</b> ${x.how}</p><p class="rb-ex">${x.ex}</p></article>`).join('')}</div>
+      <p class="g-note">Best plan: learn the 3 shortcuts that save the most time (MR = a − 2bQ, P = ½(a + MC), Cournot q = (a − MC)/3b) and brute-force anything else you forget.</p></section>` : ''}`;
   }
   function renderGuide(main, ctx) {
     const { chapters, store, esc } = ctx;
@@ -28,7 +33,7 @@ window.GuideView = (function () {
 
     main.innerHTML = `<div class="page guide-page"><header class="ch-head"><p class="eyebrow">Final exam · 40% · 120 min · whole term</p><h1>Final study guide</h1>
       <p class="lede">Everything from the term that's likely on the final, in the <b>fastest order to learn it</b>. Every question type has what it looks like, the recipe, a worked mini example and the trap. Each one has a button that opens it in the walkthrough. Then take the math practice final.</p>
-      <div class="btn-row"><a class="btn primary big" href="#guide-start" data-jump="g-${G.order[0].ch}">Start learning ↓</a><a class="btn big" href="#mathfinal">✎ Math practice final (30 Q)${best != null ? ` · best ${best}/30` : ''}</a><a class="btn big" href="#guide" data-jump="g-rebuild">Forgot a formula? ↓</a></div></header>
+      <div class="btn-row"><a class="btn primary big" href="#guide-start" data-jump="g-${G.order[0].ch}">Start learning ↓</a><a class="btn big" href="#mathfinal">✎ Math practice final (30 Q)${best != null ? ` · best ${best}/30` : ''}</a><a class="btn big" href="#guide" data-jump="g-rebuild">Forgot a formula? ↓</a><a class="btn big" href="#guide" data-jump="g-brute">Know zero formulas? ↓</a></div></header>
 
       <section class="g-plan"><h2>The fast plan</h2>
         <ol class="g-steps">
