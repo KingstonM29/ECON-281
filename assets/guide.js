@@ -5,6 +5,18 @@ window.GuideView = (function () {
   const stars = (n) => '★★★'.slice(0, n) + '<span class="dim">' + '★★★'.slice(n) + '</span>';
   const walkIdx = (title) => (window.WALKS || []).findIndex((w) => w.title === title);
 
+  function rebuildHTML() {
+    const R = window.REBUILD;
+    if (!R) return '';
+    return `<section class="g-rebuild" id="g-rebuild"><p class="eyebrow">Can't remember a formula?</p><h2>Rebuild it from 5 ideas</h2>
+      <p class="muted">Almost every formula in the course comes from these five. If you forget one, rebuild it from the idea, and check your answer with the units and the sanity checks below.</p>
+      <ol class="rb-ideas">${R.ideas.map((x) => `<li><h3>${x.t}</h3><p>${x.d}</p><p class="rb-ex">${x.ex}</p></li>`).join('')}</ol>
+      <h3 class="rb-h">Rebuild the ones people forget</h3>
+      <div class="rb-derive">${R.derive.map((x) => `<details><summary>${x.t}</summary><ol>${x.how.map((h) => `<li>${h}</li>`).join('')}</ol></details>`).join('')}</div>
+      <div class="rb-cols"><div><h3 class="rb-h">Memory hooks</h3><dl class="rb-hooks">${R.hooks.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div>
+        <div><h3 class="rb-h">Sanity-check your answer</h3><ul class="rb-list">${R.checks.map((c) => `<li>${c}</li>`).join('')}</ul>
+        <h3 class="rb-h">Stuck on a multiple-choice question?</h3><ul class="rb-list">${R.mc.map((c) => `<li>${c}</li>`).join('')}</ul></div></div></section>`;
+  }
   function renderGuide(main, ctx) {
     const { chapters, store, esc } = ctx;
     const G = window.GUIDE;
@@ -16,7 +28,7 @@ window.GuideView = (function () {
 
     main.innerHTML = `<div class="page guide-page"><header class="ch-head"><p class="eyebrow">Final exam · 40% · 120 min · whole term</p><h1>Final study guide</h1>
       <p class="lede">Everything from the term that's likely on the final, in the <b>fastest order to learn it</b>. Every question type has what it looks like, the recipe, a worked mini example and the trap. Each one has a button that opens it in the walkthrough. Then take the math practice final.</p>
-      <div class="btn-row"><a class="btn primary big" href="#guide-start" data-jump="g-${G.order[0].ch}">Start learning ↓</a><a class="btn big" href="#mathfinal">✎ Math practice final (30 Q)${best != null ? ` · best ${best}/30` : ''}</a></div></header>
+      <div class="btn-row"><a class="btn primary big" href="#guide-start" data-jump="g-${G.order[0].ch}">Start learning ↓</a><a class="btn big" href="#mathfinal">✎ Math practice final (30 Q)${best != null ? ` · best ${best}/30` : ''}</a><a class="btn big" href="#guide" data-jump="g-rebuild">Forgot a formula? ↓</a></div></header>
 
       <section class="g-plan"><h2>The fast plan</h2>
         <ol class="g-steps">
@@ -29,6 +41,7 @@ window.GuideView = (function () {
         <p class="g-note">${G.note}</p>
         <p class="g-progress">Question types you've ticked: <b id="g-count">${done.size}/${totalTypes}</b></p></section>
 
+      ${rebuildHTML()}
       ${G.order.map((o, k) => { const c = chOf(o.ch); return `<section class="g-ch" id="g-${o.ch}" style="--chc:var(--${o.ch})">
         <header class="g-ch-head"><span class="g-n">${c?.number}</span><div><p class="eyebrow">Step ${k + 1} of ${G.order.length} · ≈${o.pct}% of the final · about ${o.mins} min</p><h2>${esc(c?.title || '')}</h2><p class="muted">${o.why}</p></div>
           <div class="g-links"><a class="btn ghost" href="#${o.ch}">Full lesson</a><a class="btn ghost" href="#formulas-${o.ch}">Formulas</a></div></header>
