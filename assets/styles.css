@@ -980,3 +980,52 @@ body[data-ch]:not([data-ch=""]) .ch-head { border-left: 5px solid var(--accent);
 .wk-traps ul { margin: 6px 0 0; padding-left: 1.2em; display: grid; gap: 4px; }
 label.opt.wrong:has(input:checked) { border-color: var(--bad); background: var(--bad-soft); }
 label.opt.right:has(input:checked) { border-color: var(--opt); background: var(--opt-soft); }
+
+/* Final study guide and math practice final */
+.nav-hot { color: var(--k-final); font-weight: 600; }
+.nav-hot .ico { color: var(--k-final); }
+.final-cta { display: grid; gap: 4px; padding: 16px 18px; border-radius: 14px; text-decoration: none; color: var(--ink-2); border: 1px solid color-mix(in srgb, var(--k-final) 55%, transparent); background: linear-gradient(120deg, color-mix(in srgb, var(--k-final) 18%, var(--surface)), var(--surface) 70%); transition: transform .12s; }
+.final-cta:hover { transform: translateY(-2px); }
+.final-cta b { color: var(--ink); font: 700 19px var(--font-display); }
+.fc-tag { font: 700 11px var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--k-final); }
+.guide-page { gap: 28px; }
+.g-plan { display: grid; gap: 14px; padding: 20px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); }
+.g-plan h2 { font-size: 22px; }
+.g-steps { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; }
+.g-steps li::marker { color: var(--k-final); font-weight: 700; }
+.g-weights { display: flex; height: 14px; border-radius: 7px; overflow: hidden; gap: 2px; }
+.g-weights i { background: var(--chc); }
+.g-wlegend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14.5px; color: var(--ink-2); }
+.g-wlegend span { display: inline-flex; align-items: center; gap: 6px; }
+.g-wlegend b { color: var(--chc); }
+.g-wlegend em { font-style: normal; color: var(--ink); font-weight: 600; }
+.g-note { font-size: 13.5px; color: var(--ink-2); border-left: 3px solid var(--warn); padding-left: 10px; }
+.g-progress b { color: var(--k-final); }
+.g-ch { display: grid; gap: 14px; padding: 20px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); border-top: 5px solid var(--chc); scroll-margin-top: 16px; }
+.g-ch-head { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+.g-ch-head > div:nth-child(2) { flex: 1; min-width: 220px; display: grid; gap: 4px; }
+.g-ch-head h2 { font-size: 26px; color: var(--chc); }
+.g-n { font: 800 52px/1 var(--font-display); color: var(--chc); min-width: 1.3ch; }
+.g-links { display: flex; gap: 4px; flex-wrap: wrap; }
+.g-types { display: grid; gap: 12px; }
+.g-type { display: grid; gap: 10px; padding: 16px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); border-left: 4px solid var(--chc); }
+.g-type.got { border-color: color-mix(in srgb, var(--opt) 55%, transparent); border-left-color: var(--opt); }
+.g-type-head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.g-type-head h3 { font-size: 19px; }
+.g-stars { color: var(--warn); letter-spacing: 1px; font-size: 15px; }
+.g-stars .dim { color: var(--line); }
+.g-looks { color: var(--ink-2); }
+.g-looks b { color: var(--ink); }
+.g-recipe, .g-ex { display: grid; gap: 4px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); }
+.g-recipe ol { margin: 0; padding-left: 1.3em; display: grid; gap: 4px; font: 500 15.5px/1.55 var(--font-mono); }
+.g-recipe li::marker { color: var(--chc); font-weight: 700; }
+.g-ex p { font-family: var(--font-mono); font-size: 15px; color: var(--ink); }
+.g-trap { font-size: 15px; color: var(--ink-2); }
+.g-trap b { color: var(--bad); }
+.g-got { margin-left: auto; }
+.g-final { display: grid; gap: 10px; justify-items: start; padding: 22px; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--k-final) 55%, transparent); background: linear-gradient(120deg, color-mix(in srgb, var(--k-final) 16%, var(--surface)), var(--surface) 70%); }
+.mf-q { border-left: 4px solid var(--chc); }
+.mf-setup { padding: 10px 12px; border-radius: 10px; background: var(--bg); font-size: 15.5px; margin: 6px 0; }
+.mf-bych { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 8px 0; }
+.mf-bych span { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.mf-bych span.weak { color: var(--bad); }

@@ -36,14 +36,15 @@ window.WalkView = (function () {
     return shuffle(arr);
   }
 
-  function render(main, sel, openIdx, ctx) {
+  function render(main, sel, openIdx, ctx, modeIn) {
     const { chapters, store, esc } = ctx;
     const W = window.WALKS || [], PLUS = window.WALK_PLUS || {};
     const list = W.map((w, i) => ({ w, i })).filter(({ w }) => !sel || w.ch === sel);
     const solved = store.get('walk', {});
     const chOf = (id) => chapters.find((c) => c.id === id);
-    let mode = store.get('walkMode', 'teach');
+    let mode = modeIn || store.get('walkMode', 'teach');
     if (!['teach', 'test', 'exam'].includes(mode)) mode = 'teach';
+    if (modeIn) store.set('walkMode', modeIn);
 
     main.innerHTML = `<div class="page walk-page"><header class="ch-head"><p class="eyebrow">Study tool</p><h1>Math walkthroughs</h1>
       <p class="lede">Exam-style math, one step at a time. At the key steps <b>you choose the formula</b>, and the wrong choices are the traps people fall into. Each number from the question keeps its <span class="gv" style="--gc:var(--gv0)">colour</span>, and answers from earlier steps show as <span class="sv">12<small>step 2</small></span>. Hover over a number to see everywhere it goes.</p>
@@ -220,7 +221,8 @@ window.WalkView = (function () {
       };
     }
 
-    if (openIdx != null && W[openIdx]) open(openIdx);
+    const carry = window.__walkCarry; window.__walkCarry = null;
+    if (openIdx != null && W[openIdx]) open(openIdx, carry && carry.i === openIdx ? carry.p : undefined);
   }
-  return { render };
+  return { render, examOpts };
 })();

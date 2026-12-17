@@ -75,8 +75,9 @@ window.Study = (function () {
   function parse() {
     const h = decodeURIComponent((location.hash || '').slice(1));
     if (h === 'calendar' || h === 'course') return { view: h };
-    const wm = /^walk(?:-(ch\d+))?(?:\/(\d+))?$/.exec(h);
-    if (wm) return { view: 'walk', ch: wm[1] || '', idx: wm[2] != null ? +wm[2] : null };
+    if (h === 'guide' || h === 'mathfinal') return { view: h };
+    const wm = /^walk(?:-(ch\d+))?(?:\/(\d+))?(?:\/(teach|test|exam))?$/.exec(h);
+    if (wm) return { view: 'walk', ch: wm[1] || '', idx: wm[2] != null ? +wm[2] : null, mode: wm[3] || null };
     const sm = /^(formulas|variables)(?:-(ch\d+))?$/.exec(h);
     if (sm) return { view: sm[1], ch: sm[2] || '' };
     const pm = /^prep-(\w+)$/.exec(h);
@@ -94,7 +95,9 @@ window.Study = (function () {
     ({ home: renderHome, calendar: renderCalendar, course: renderCourse })[r.view]?.(main);
     if (r.view === 'formulas') renderFormulas(main, r.ch);
     if (r.view === 'variables') renderVariables(main, r.ch);
-    if (r.view === 'walk' && window.WalkView) window.WalkView.render(main, r.ch, r.idx, { chapters, store, esc });
+    if (r.view === 'walk' && window.WalkView) window.WalkView.render(main, r.ch, r.idx, { chapters, store, esc }, r.mode);
+    if (r.view === 'guide' && window.GuideView) window.GuideView.renderGuide(main, { chapters, store, esc });
+    if (r.view === 'mathfinal' && window.GuideView) window.GuideView.renderFinal(main, { chapters, store, esc });
     if (r.view === 'chapter') { store.set('lastCh', r.ch); renderChapter(main, chapters.find((c) => c.id === r.ch), r.tab); }
     if (r.view === 'prep') renderPrep(main, preps.find((x) => x.id === r.id));
     document.body.classList.remove('nav-open');
@@ -106,6 +109,8 @@ window.Study = (function () {
     const cur = (on) => (on ? ' aria-current="page"' : '');
     const prepLinks = preps.map((x) => { const a = course.assessments.find((y) => y.id === x.assessment); const ad = a && a.id === 'final' ? (store.get('finalDate', null) || {}).date : a && a.date; const n = ad ? daysFrom(ad) : null; if (n != null && n < 0 && !(r.view === 'prep' && r.id === x.id)) return ''; return `<a class="nav-link prep-link" href="#prep-${x.id}"${cur(r.view === 'prep' && r.id === x.id)}><span class="ico">✎</span>${esc(x.title)}${n != null && n >= 0 ? `<span class="nav-badge">${n === 0 ? 'Today' : n + 'd'}</span>` : ''}</a>`; }).join('');
     let html = `<div class="nav-group">
+      <a class="nav-link nav-hot" href="#guide"${cur(r.view === 'guide')}><span class="ico">★</span>Final study guide</a>
+      <a class="nav-link nav-hot" href="#mathfinal"${cur(r.view === 'mathfinal')}><span class="ico">✎</span>Math practice final</a>
       <a class="nav-link" href="#home"${cur(r.view === 'home')}><span class="ico">◧</span>Start here</a>
       <a class="nav-link" href="#walk"${cur(r.view === 'walk')}><span class="ico">✚</span>Math walkthroughs</a>
       <a class="nav-link" href="#formulas"${cur(r.view === 'formulas')}><span class="ico">ƒ</span>Formula sheet</a>
@@ -194,6 +199,7 @@ window.Study = (function () {
         <p class="eyebrow">${esc(course.code)} · ${esc(course.title)} · ${esc(course.term)}</p>
         <h1>Learn it <span class="grad">from zero.</span></h1>
         <p class="lede">The whole course is one story told in three parts: how <b>people</b> choose, how <b>firms</b> produce, and how <b>markets</b> set prices. Every chapter starts with a plain-English <b>Start here</b> before any math. Go in order and you'll have the full picture.</p>
+        <a class="final-cta" href="#guide"><span class="fc-tag">Final exam</span><b>Final study guide: the whole term, fastest order, every question type</b><span>Then a 30-question math practice final with new numbers every time →</span></a>
         <div class="btn-row">${lastC ? `<a class="btn primary big" href="#${lastC.id}">Continue: Ch ${lastC.number} ${esc(lastC.title)} →</a>` : first ? `<a class="btn primary big" href="#${first.id}">Start with Chapter ${first.number} →</a>` : ''}
           <a class="btn big" href="#walk">✚ Math walkthroughs</a><a class="btn big" href="#formulas">ƒ Formula sheet</a><a class="btn big" href="#variables">x Every variable</a></div>
         <div class="final-strip"><span class="final-tag">Final exam</span><span>40% · 120 min · covers everything</span><span>${finalTxt}</span>${finalPrep ? `<a href="#prep-${finalPrep.id}">Practice final (${finalPrep.questions.length} Q) →</a>` : ''}</div>

@@ -6,7 +6,9 @@ An interactive study site for ECON 281 (Intermediate Microeconomics, MacEwan Uni
 
 - **Start here dashboard**: the whole course as one story (people → firms → markets), a step-by-step learning path through every chapter with your progress, and a final-exam strip.
 - **Start here in every chapter**: a plain-English explanation before any math: the big question, the story, the words you need, the things to know, and how to answer the typical exam question.
-- **Math walkthroughs**: 24 types of exam-style math problems (every chapter) that teach step by step: what each number in the question means, what each step finds and why, the formula, and the formula with the numbers plugged in (colour-coded so you can follow every number). "Teach me" and "Test me" modes, and new numbers every time.
+- **Final study guide**: the whole term ranked by estimated weight on the final, in the fastest order to learn it. Every likely question type has what it looks like, the recipe, a mini example, the trap, and buttons to learn or test it.
+- **Math practice final**: 30 multiple-choice math questions weighted like the guide, new numbers every time, trap answers that name the mistake, and a step-by-step lesson for every miss using the same numbers.
+- **Math walkthroughs**: 24 types of exam-style math problems (every chapter) that teach step by step: what each number in the question means, what each step finds and why, the formula, and the formula with the numbers plugged in (colour-coded so you can follow every number). At key steps you choose the formula from a list of traps. "Teach me", "Test me" and "Exam style" (multiple choice) modes, and new numbers every time.
 - **Formula sheet**: every formula in the course on one printable page, grouped by chapter, with what it means and when to use it.
 - **Every variable**: what every letter and abbreviation means (P, Q, q, MC, ATC, MRS, MPL, E, π…), searchable and filterable by chapter.
 - **Course exercises**: the official Chapter 6, 7, 8, 10 and 12 exercise handouts (and the Ch 7 & 8 review) with the suggested answers worked step by step.
